@@ -5,6 +5,7 @@ import { novemberPlan, resolvePlanItem, planTaskGroups } from '../src/data/songh
 
 const items = novemberPlan.stages.flatMap(stage => stage.items);
 const page = readFileSync(new URL('../src/components/iota-songhyeon/pmo/SonghyeonScheduleGate.jsx', import.meta.url), 'utf8');
+const detail = readFileSync(new URL('../src/components/iota-songhyeon/pmo/SonghyeonDetailedSchedule.jsx', import.meta.url), 'utf8');
 
 test('November plan focuses on strategy, internal review and reporting, with no fixed pilot date', () => {
   assert.equal(novemberPlan.reviewedAt, '2026-11-02');
@@ -13,7 +14,10 @@ test('November plan focuses on strategy, internal review and reporting, with no 
   assert.ok(novemberPlan.stages.slice(0, 3).every(stage => stage.period.includes('검토안')));
   assert.deepEqual(novemberPlan.stages.at(-1).weeks, []);
   assert.match(novemberPlan.stages.at(-1).period, /일정 미정/);
-  assert.doesNotMatch(page, /표준 실행기간 16주|TF 착수 승인 후|<SonghyeonDetailedSchedule/);
+  assert.doesNotMatch(page, /표준 실행기간 16주|TF 착수 승인 후/);
+  assert.match(page, /<SonghyeonDetailedSchedule/);
+  assert.match(page, /Gate 요약/);
+  assert.match(page, /R&R 및 필요산출물/);
 });
 
 test('all seven in-progress tasks verified on November 2 remain linked', () => {
@@ -56,15 +60,14 @@ test('completed, cancelled and deferred work stays recoverable without database 
   assert.equal(groups.completed.length, 1);
   assert.equal(groups.remaining.length, 2);
   assert.equal(JSON.stringify(tasks), before);
-  assert.match(page, /loadTasks\(\)/);
-  assert.match(page, /subscribeToTasks\(userId/);
-  assert.match(page, /encodeURIComponent\(task.sourceKey\)/);
+  assert.match(detail, /loadScheduleWorkspace\(songhyeonDetailedScheduleItems\)/);
+  assert.match(detail, /buildNovemberSchedule\(workspace\)/);
+  assert.match(detail, /SonghyeonTaskDetailDrawer/);
   assert.doesNotMatch(page, /updateSchedule|deleteSchedule|updateTask|initialSonghyeonTasks/);
 });
 
 test('read errors are explicit and cannot silently display invented task completion', () => {
-  assert.match(page, /role="alert"/);
-  assert.match(page, /ready && <TaskLinks/);
-  assert.match(page, /확인 불가/);
-  assert.match(page, /unsubscribe\?\.\(\)/);
+  assert.match(detail, /role="alert"/);
+  assert.match(detail, /확인 필요/);
+  assert.match(detail, /if \(!active\) return/);
 });

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { getSonghyeonTodayMarker, milestoneStages, milestoneWeeks } from '../../../data/songhyeonMilestones';
+import { getSonghyeonTodayMarker, milestoneStages, milestoneWeeks, buildNovemberSchedule, SCHEDULE_PERIOD_WIDTH } from '../../../data/songhyeonNovemberSchedule';
 import { songhyeonDetailedScheduleItems } from '../../../data/songhyeonDetailedSchedule';
 import { useSonghyeonAuth } from '../../../context/SonghyeonAuthContext';
 import { createScheduleRow, deleteScheduleRow, linkScheduleTask, loadScheduleWorkspace, unlinkScheduleTask, updateScheduleRow } from '../../../lib/songhyeonScheduleRepository';
@@ -10,7 +10,6 @@ import SonghyeonTaskDetailDrawer from '../task-board/SonghyeonTaskDetailDrawer';
 // Adapted from the exact vendored IOTA PmoDetailedSchedule render contract.
 
 const SCHEDULE_LABEL_COLUMN_WIDTH = 430;
-const SCHEDULE_PERIOD_WIDTH = 48;
 const SCHEDULE_TABLE_WIDTH = 1198;
 
 const SelectControl = ({ value, onChange, options, label }) => {
@@ -42,8 +41,10 @@ const scheduleMonthGroups = milestoneWeeks.reduce((groups, week) => {
 const isMonthEnd = (index) => milestoneWeeks[index + 1]?.month !== milestoneWeeks[index].month;
 const toUtcDay = (value) => Date.parse(`${value}T00:00:00Z`);
 const getScheduleBarGeometry = (item) => {
+    if ((!item.startDate || !item.endDate) && (!Number.isInteger(item.startIndex) || !Number.isInteger(item.endIndex))) return { startIndex: -1, endIndex: -1 };
     const startDate = item.startDate || milestoneWeeks[item.startIndex]?.startDate;
     const endDate = item.endDate || milestoneWeeks[item.endIndex]?.endDate;
+    if (endDate < milestoneWeeks[0].startDate || startDate > milestoneWeeks.at(-1).endDate) return { startIndex: -1, endIndex: -1 };
     const startIndex = Math.max(0, milestoneWeeks.findIndex((week) => startDate >= week.startDate && startDate <= week.endDate));
     const rawEndIndex = milestoneWeeks.findIndex((week) => endDate >= week.startDate && endDate <= week.endDate);
     const endIndex = rawEndIndex < 0 ? milestoneWeeks.length - 1 : rawEndIndex;
@@ -71,7 +72,7 @@ const statusStyles = {
     delayed: 'border-[#ff453a]/35 bg-[#ff453a]/10 text-[#ff7169]',
     cancelled: 'border-[#8e8e93]/35 bg-[#8e8e93]/10 text-[#a1a1aa]',
 };
-const statusLabels = { not_started: '미착수', in_progress: '진행중', completed: '완료', delayed: '지연', cancelled: '중단' };
+const statusLabels = { not_started: '미착수', in_progress: '진행중', completed: '완료', delayed: '지연', cancelled: '중단', unknown: '확인 필요', history: '이력', planned: '예정' };
 const initialMilestoneStage = () => {
     if (typeof window === 'undefined') return '전체';
     const candidate = new URLSearchParams(window.location.search).get('stage');
@@ -93,7 +94,7 @@ export default function SonghyeonDetailedSchedule() {
     const actor = { userId: user?.id, email: user?.email, name: member?.staff_name || user?.email || '송현 BID TF' };
     const canManageScheduleLinks = !isReadOnly && Boolean(user?.id && member);
     const canManageScheduleRows = canManageScheduleLinks && member?.staff_name === '전기영' && user?.email?.toLowerCase() === 'jk.jeon@igisam.com';
-    const [scheduleItems, setScheduleItems] = useState(songhyeonDetailedScheduleItems);
+    const [scheduleItems, setScheduleItems] = useState(() => buildNovemberSchedule().items);
     const [tasks, setTasks] = useState([]);
     const [links, setLinks] = useState([]);
     const [busy, setBusy] = useState(false);
@@ -118,9 +119,10 @@ export default function SonghyeonDetailedSchedule() {
         let active = true;
         loadScheduleWorkspace(songhyeonDetailedScheduleItems).then((workspace) => {
             if (!active) return;
-            setScheduleItems(workspace.items);
-            setTasks(workspace.tasks);
-            setLinks(workspace.links);
+            const currentPlan = buildNovemberSchedule(workspace);
+            setScheduleItems(currentPlan.items);
+            setTasks(currentPlan.tasks);
+            setLinks(currentPlan.links);
         }).catch((error) => active && setWorkspaceError(error.message || '마일스톤 업무 원장을 불러오지 못했습니다.'));
         return () => { active = false; };
     }, []);
@@ -142,7 +144,7 @@ export default function SonghyeonDetailedSchedule() {
             if (selectedLead !== '전체' && item.leadLabel !== selectedLead) return;
             if (selectedState !== '전체' && item.status !== selectedState) return;
             if (metricFilter === 'scheduled' && (item.itemType !== 'task' || !Number.isInteger(item.startIndex) || !Number.isInteger(item.endIndex))) return;
-            if (metricFilter === 'delayed') return;
+            if (metricFilter === 'completed' && (item.itemType !== 'task' || item.status !== 'completed')) return;
             if (metricFilter === 'in_progress' && (item.itemType !== 'task' || item.status !== 'in_progress')) return;
             if (metricFilter === 'milestones' && item.itemType !== 'lv1') return;
             if (query && !`${item.displayName} ${item.sourceText || ''} ${item.leadLabel} ${item.categoryMain}`.toLowerCase().includes(query)) return;
@@ -213,7 +215,7 @@ export default function SonghyeonDetailedSchedule() {
         total: taskItems.length,
         scheduled: taskItems.filter((item) => Number.isInteger(item.startIndex) && Number.isInteger(item.endIndex)).length,
         inProgress: taskItems.filter((item) => item.status === 'in_progress').length,
-        delayed: 0,
+        completed: taskItems.filter((item) => item.status === 'completed').length,
         milestones: scheduleItems.filter((item) => item.itemType === 'lv1').length,
     };
     const runMutation = async (operation) => {
@@ -239,8 +241,8 @@ export default function SonghyeonDetailedSchedule() {
                 setScheduleItems((current) => insertScheduleRow(current, created));
             } else {
                 const updated = await updateScheduleRow(rowEditor.item.sourceKey, input, actor);
-                setScheduleItems((current) => current.map((item) => item.sourceKey === updated.sourceKey ? { ...item, ...updated } : item));
-                setSelectedItem((current) => current?.sourceKey === updated.sourceKey ? { ...current, ...updated } : current);
+                setScheduleItems((current) => current.map((item) => item.sourceKey === updated.sourceKey ? { ...item, ...updated, parentSourceKey: item.parentSourceKey, stage: item.stage } : item));
+                setSelectedItem((current) => current?.sourceKey === updated.sourceKey ? { ...current, ...updated, parentSourceKey: current.parentSourceKey, stage: current.stage } : current);
             }
             setRowEditor(null);
         } catch (error) {
@@ -273,8 +275,8 @@ export default function SonghyeonDetailedSchedule() {
                 <div className="flex items-center justify-between gap-5">
                     <div className="flex min-w-0 items-center gap-2.5">
                         <h2 className="shrink-0 text-[17px] font-bold text-[#E5E5E5]">송현 BID 통합 상세 일정</h2>
-                        <span className="shrink-0 rounded-full border border-[#505050]/60 bg-white/[0.04] px-2 py-0.5 text-[10px] font-bold text-[#86868B]">15주 기준 일정</span>
-                        <p className="truncate text-[12px] text-[#86868B]">단계를 펼쳐 수행기간·산출물·Gate를 확인합니다.</p>
+                        <span className="shrink-0 rounded-full border border-[#505050]/60 bg-white/[0.04] px-2 py-0.5 text-[10px] font-bold text-[#86868B]">8–11월</span>
+                        <p className="truncate text-[12px] text-[#86868B]">업무보드 기록 + 11월 검토안 · 보고 후 일정 미정</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                         <SelectControl label="단계" value={selectedStage} onChange={setSelectedStage} options={[{ value: '전체', label: '단계 전체' }, ...milestoneStages.map((stage) => ({ value: stage.code, label: `${stage.code} ${stage.shortTitle}` }))]} />
@@ -285,8 +287,8 @@ export default function SonghyeonDetailedSchedule() {
 
                 <div className="mt-[10px] flex items-stretch gap-2">
                     {[
-                        ['전체업무', statistics.total, '#E5E5E5', 'all'],
-                        ['일정 지연', statistics.delayed, '#FF453A', 'delayed'],
+                        ['전체 항목', statistics.total, '#E5E5E5', 'all'],
+                        ['완료 항목', statistics.completed, '#8bbda1', 'completed'],
                         ['진행중', statistics.inProgress, '#30d158', 'in_progress'],
                         ['마일스톤', statistics.milestones, '#F59E0B', 'milestones'],
                     ].map(([label, value, color, metricValue]) => (
@@ -309,6 +311,8 @@ export default function SonghyeonDetailedSchedule() {
                 </div>
             </div>
 
+            {workspaceError && <p role="alert" className="px-5 py-3 text-[13px] text-[#d7b296]">{workspaceError}</p>}
+            <p className="px-5 py-2 text-[11px] text-[#86868B]">과거 기간은 업무보드 등록일정·착수/완료 처리일 기준이며 실제 수행일과 다를 수 있습니다. 11월 신규 기간은 검토안입니다.</p>
             <div className="relative">
                 <div
                     ref={scheduleScrollRef}
@@ -335,7 +339,7 @@ export default function SonghyeonDetailedSchedule() {
                             </tr>
                             <tr className="h-[28px] border-b border-[#3c3c3c] bg-[#272726]">
                                 {milestoneWeeks.map((period, index) => (
-                                    <th key={period.week} title={`${period.startDate} ~ ${period.endDate}`} className={`w-[48px] min-w-[48px] bg-[#272726] text-center text-[10px] font-bold text-[#86868B] ${isMonthEnd(index) ? 'shadow-[inset_-1px_0_0_#505050]' : 'shadow-[inset_-1px_0_0_#333]'}`}>{period.weekOfMonth}주</th>
+                                    <th key={period.week} title={`${period.startDate} ~ ${period.endDate}`} style={{ width: SCHEDULE_PERIOD_WIDTH, minWidth: SCHEDULE_PERIOD_WIDTH }} className={`bg-[#272726] text-center text-[10px] font-bold text-[#86868B] ${isMonthEnd(index) ? 'shadow-[inset_-1px_0_0_#505050]' : 'shadow-[inset_-1px_0_0_#333]'}`}>{period.weekOfMonth}주</th>
                                 ))}
                             </tr>
                         </thead>
@@ -378,7 +382,7 @@ export default function SonghyeonDetailedSchedule() {
                                             const isEnd = periodIndex === bar.endIndex;
                                             const isMilestoneMarker = item.itemType === 'lv1' && item.milestoneIndex === periodIndex;
                                             return (
-                                                <td key={period.week} className={`relative h-[48px] w-[48px] min-w-[48px] ${isMonthEnd(periodIndex) ? 'shadow-[inset_-1px_0_0_#505050]' : 'shadow-[inset_-1px_0_0_#333]'}`}>
+                                                <td key={period.week} style={{ width: SCHEDULE_PERIOD_WIDTH, minWidth: SCHEDULE_PERIOD_WIDTH }} className={`relative h-[48px] ${isMonthEnd(periodIndex) ? 'shadow-[inset_-1px_0_0_#505050]' : 'shadow-[inset_-1px_0_0_#333]'}`}>
                                                     {inRange && <div className={`absolute top-1/2 h-[12px] -translate-y-1/2 ${isMilestone ? 'bg-[#5279a5]/55' : isWorkstream ? 'bg-[#5279a5]/35' : 'bg-[#2997ff]/70'} ${isStart ? 'rounded-l-full' : ''} ${isEnd ? 'rounded-r-full' : ''}`} style={{ left: isStart ? `${bar.startOffset}px` : 0, right: isEnd ? `${bar.endInset}px` : 0 }} />}
                                                     {isMilestoneMarker && <span className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 text-[20px] font-black leading-none text-[#F59E0B]">◆</span>}
                                                 </td>
@@ -415,9 +419,9 @@ export default function SonghyeonDetailedSchedule() {
                                             data-schedule-admin-source={item.sourceKey}
                                             className={`absolute left-0 right-0 top-0 flex items-center justify-center gap-1 border-b border-[#393939] px-2 ${isMilestone ? 'bg-[#2c3440]' : isWorkstream ? 'bg-[#2d2d2c]' : 'bg-[#272726]'}`}
                                         >
-                                            {isWorkstream ? <button type="button" data-schedule-row-add onClick={(event) => openRowEditor('create', item, event)} className="h-7 cursor-pointer rounded-[6px] border border-[#36658d] bg-[#2997ff]/10 px-2 text-[12px] font-bold text-[#7cc0ff] hover:bg-[#2997ff]/20">+ 추가</button> : null}
-                                            {item.itemType === 'task' ? <button type="button" data-schedule-row-edit onClick={(event) => openRowEditor('edit', item, event)} className="h-7 cursor-pointer rounded-[6px] border border-[#4a4a4a] px-2 text-[12px] font-bold text-[#a1a1aa] hover:border-[#6f9fc7] hover:text-[#b7d2e8]">수정</button> : null}
-                                            {item.itemType === 'task' ? <button type="button" data-schedule-row-delete onClick={(event) => openRowEditor('delete', item, event)} className="h-7 cursor-pointer rounded-[6px] border border-[#5b4240] px-2 text-[12px] font-bold text-[#c99591] hover:border-[#8b4a45] hover:bg-[#ff453a]/10 hover:text-[#e4817b]">삭제</button> : null}
+                                            {isWorkstream && !item.planningOnly ? <button type="button" data-schedule-row-add onClick={(event) => openRowEditor('create', item, event)} className="h-7 cursor-pointer rounded-[6px] border border-[#36658d] bg-[#2997ff]/10 px-2 text-[12px] font-bold text-[#7cc0ff] hover:bg-[#2997ff]/20">+ 추가</button> : null}
+                                            {item.itemType === 'task' && !item.planningOnly ? <button type="button" data-schedule-row-edit onClick={(event) => openRowEditor('edit', item, event)} className="h-7 cursor-pointer rounded-[6px] border border-[#4a4a4a] px-2 text-[12px] font-bold text-[#a1a1aa] hover:border-[#6f9fc7] hover:text-[#b7d2e8]">수정</button> : null}
+                                            {item.itemType === 'task' && !item.planningOnly ? <button type="button" data-schedule-row-delete onClick={(event) => openRowEditor('delete', item, event)} className="h-7 cursor-pointer rounded-[6px] border border-[#5b4240] px-2 text-[12px] font-bold text-[#c99591] hover:border-[#8b4a45] hover:bg-[#ff453a]/10 hover:text-[#e4817b]">삭제</button> : null}
                                         </div>
                                     );
                                 })}
@@ -433,8 +437,8 @@ export default function SonghyeonDetailedSchedule() {
                 links={links}
                 busy={busy}
                 errorMessage={workspaceError}
-                canManageLinks={canManageScheduleLinks}
-                readOnly={!canManageScheduleLinks}
+                canManageLinks={canManageScheduleLinks && !selectedItem.planningOnly}
+                readOnly={!canManageScheduleLinks || selectedItem.planningOnly}
                 onClose={() => setSelectedItem(null)}
                 onOpenTask={(sourceKey) => { const task = tasks.find((entry) => entry.sourceKey === sourceKey); if (task) { setSelectedItem(null); setEmbeddedTask(task); } }}
                 onLink={(taskSourceKey) => runMutation(async () => { const link = await linkScheduleTask(selectedItem.sourceKey, taskSourceKey, actor); setLinks((current) => [...current, link]); })}

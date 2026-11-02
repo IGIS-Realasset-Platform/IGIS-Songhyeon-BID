@@ -49,7 +49,7 @@ export default function SonghyeonScheduleTaskLinkModal({
                 </div>
                 <div className="mt-1 text-[12px] text-[#86868B]">{task.categoryMain} · {task.leadDept || '실행주관 미정'}</div>
               </button>
-              {link && canManageLinks && <button type="button" disabled={busy} onClick={() => onUnlink(link.id)} className="h-8 cursor-pointer rounded-[7px] border border-[#555] px-2.5 text-[12px] font-bold text-[#a1a1aa] hover:text-[#ff7169] disabled:cursor-not-allowed disabled:opacity-45">연결 해제</button>}
+              {link && !link.synthetic && canManageLinks && <button type="button" disabled={busy} onClick={() => onUnlink(link.id)} className="h-8 cursor-pointer rounded-[7px] border border-[#555] px-2.5 text-[12px] font-bold text-[#a1a1aa] hover:text-[#ff7169] disabled:cursor-not-allowed disabled:opacity-45">연결 해제</button>}
             </div>
           );
         })}
@@ -59,8 +59,9 @@ export default function SonghyeonScheduleTaskLinkModal({
 
   const overview = (
     <div className="timeline-scrollbar min-h-0 flex-1 overflow-y-auto p-5">
+      {item.sourceText && <p className="mb-4 whitespace-pre-wrap text-[13px] leading-6 text-[#c2c2c6]">{item.sourceText}</p>}
       {linkedList}
-      {readOnly ? (
+      {item.planningOnly ? <p className="mt-4 text-[13px] text-[#A1A1AA]">업무보드 이력 또는 검토안으로 연결된 항목입니다. 원본 업무·일정 기록은 유지됩니다.</p> : readOnly ? (
         <div className="mt-5 rounded-[12px] border border-[#6f9fc7]/20 bg-[#6f9fc7]/[0.05] px-4 py-3 text-[12px] text-[#9cc4e6]">게스트는 연결 업무와 일정을 읽을 수 있습니다. 변경은 로그인 후 이용해 주세요.</div>
       ) : (
         <section className="mt-5">

@@ -94,7 +94,7 @@ test('기존 통합업무는 일정 row에서 검색·복수 연결하고 연결
   assert.match(modal, /onClick=\{\(\) => onLink\(task\.sourceKey\)\}/);
   assert.match(modal, /\{linked \? '연결됨' : '연결'\}/);
   assert.match(modal, /const link = links\.find\(\(entry\) => entry\.scheduleSourceKey === item\.sourceKey && entry\.taskSourceKey === task\.sourceKey\)/);
-  assert.match(modal, /\{link && canManageLinks && <button[\s\S]*?onUnlink\(link\.id\)[\s\S]*?>연결 해제<\/button>\}/,
+  assert.match(modal, /\{link && !link\.synthetic && canManageLinks && <button[\s\S]*?onUnlink\(link\.id\)[\s\S]*?>연결 해제<\/button>\}/,
     '활성 멤버는 explicit link row를 해제할 수 있어야 합니다.');
   assert.match(repository, /from\('songhyeon_schedule_task_links'\)\.delete\(\)\.eq\('id', linkId\)/);
   const unlinkBlock = repository.match(/export async function unlinkScheduleTask[\s\S]*?(?=\nexport async function)/)?.[0] || '';
@@ -253,9 +253,9 @@ test('상세 일정 row CRUD는 table 밖 전기영 전용 관리 rail, Task 연
   assert.match(schedule, /visibleItems\.map\(\(item\) =>[\s\S]*?data-schedule-admin-source=\{item\.sourceKey\}/);
   assert.match(schedule, /data-schedule-admin-source=\{item\.sourceKey\}[\s\S]*?className=\{`absolute left-0 right-0 top-0 flex items-center/,
     '외부 관리 rail 각 행은 table 행의 실측 좌표를 적용할 수 있는 absolute 행이어야 합니다.');
-  assert.match(schedule, /isWorkstream \? <button[^>]*data-schedule-row-add[\s\S]*?openRowEditor\('create', item, event\)[\s\S]*?>\+ 추가<\/button>/);
-  assert.match(schedule, /item\.itemType === 'task' \? <button[^>]*data-schedule-row-edit[\s\S]*?openRowEditor\('edit', item, event\)[\s\S]*?>수정<\/button>/);
-  assert.match(schedule, /item\.itemType === 'task' \? <button[^>]*data-schedule-row-delete[\s\S]*?openRowEditor\('delete', item, event\)[\s\S]*?>삭제<\/button>/);
+  assert.match(schedule, /isWorkstream && !item\.planningOnly \? <button[^>]*data-schedule-row-add[\s\S]*?openRowEditor\('create', item, event\)[\s\S]*?>\+ 추가<\/button>/);
+  assert.match(schedule, /item\.itemType === 'task' && !item\.planningOnly \? <button[^>]*data-schedule-row-edit[\s\S]*?openRowEditor\('edit', item, event\)[\s\S]*?>수정<\/button>/);
+  assert.match(schedule, /item\.itemType === 'task' && !item\.planningOnly \? <button[^>]*data-schedule-row-delete[\s\S]*?openRowEditor\('delete', item, event\)[\s\S]*?>삭제<\/button>/);
   const table = schedule.match(/<table[\s\S]*?<\/table>/)?.[0] || '';
   assert.ok(table, '일정 table markup을 찾을 수 없습니다.');
   assert.match(table, /visibleItems\.map\(\(item\) => \{[\s\S]*?<tr[\s\S]*?className=\{`group h-\[48px\]/,
@@ -277,11 +277,11 @@ test('상세 일정 row CRUD는 table 밖 전기영 전용 관리 rail, Task 연
   assert.match(schedule, /if \(!rowEditor \|\| !canManageScheduleRows\) return/,
     '추가·수정·삭제 handler 모두 exact owner guard를 거쳐야 합니다.');
 
-  assert.match(schedule, /canManageLinks=\{canManageScheduleLinks\}/,
+  assert.match(schedule, /canManageLinks=\{canManageScheduleLinks && !selectedItem\.planningOnly\}/,
     '활성 멤버는 row CRUD 권한과 무관하게 기존 Task를 연결·해제할 수 있어야 합니다.');
-  assert.match(schedule, /readOnly=\{!canManageScheduleLinks\}/);
+  assert.match(schedule, /readOnly=\{!canManageScheduleLinks \|\| selectedItem\.planningOnly\}/);
   assert.match(modal, /const linkedTasks = tasks\.filter\(\(task\) => explicitLinkKeys\.has\(task\.sourceKey\)\)/);
-  assert.match(modal, /\{link && canManageLinks && <button[\s\S]*?onUnlink\(link\.id\)[\s\S]*?>연결 해제<\/button>\}/);
+  assert.match(modal, /\{link && !link\.synthetic && canManageLinks && <button[\s\S]*?onUnlink\(link\.id\)[\s\S]*?>연결 해제<\/button>\}/);
   assert.match(modal, /\{canManageLinks \? <button[\s\S]*?기존 통합업무 연결[\s\S]*?<\/button> : null\}/);
   assert.doesNotMatch(modal, /onEditSchedule|scheduleForm|마일스톤 및 일정 수정|activeTab === 'schedule'/,
     '활성 멤버의 Task 연결 modal에 exact-owner row 수정 form이 노출되면 안 됩니다.');

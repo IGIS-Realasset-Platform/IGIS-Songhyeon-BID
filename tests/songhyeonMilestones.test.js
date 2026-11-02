@@ -148,11 +148,11 @@ test('오늘 표시는 서울 기준 날짜를 실제 일정축 좌표로 환산
   assert.equal(getSonghyeonTodayMarker(new Date('2026-07-31T09:00:00+09:00')), null);
 });
 
-test('중복 일정등록 카드는 일정 지연 0으로 교체하고 IOTA 오늘선을 표시한다', async () => {
+test('완료 항목 카드는 실제 완료 행을 집계하고 IOTA 오늘선을 표시한다', async () => {
   const page = await readFile(new URL('../src/components/iota-songhyeon/pmo/SonghyeonDetailedSchedule.jsx', import.meta.url), 'utf8');
   assert.doesNotMatch(page, /'일정 등록'/);
-  assert.match(page, /'일정 지연', statistics\.delayed/);
-  assert.match(page, /delayed: 0/);
+  assert.match(page, /'완료 항목', statistics\.completed/);
+  assert.match(page, /completed: taskItems\.filter/);
   assert.match(page, /todayMarker\.dateLabel/);
   assert.match(page, /bg-\[#F59E0B\]/);
   assert.doesNotMatch(page, /\[1, 2, 3, 4\]\.map/);
