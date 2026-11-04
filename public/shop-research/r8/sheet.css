@@ -1,4 +1,13 @@
 .sr-root .rs-sheet{font:14px/1.45 Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--sr-text);min-width:0}
+.sr-root .rs-reason-preview{display:block;width:100%;height:42px;padding:10px;border:0;background:transparent;color:var(--sr-text);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-root .rs-reason-preview:hover,.sr-root .rs-reason-preview:focus-visible{background:#26323c;color:#e4f1fc}
+.sr-root .rs-reason-dialog{margin:auto;width:min(620px,calc(100vw - 32px));max-height:90dvh;overflow:auto;padding:20px;border:1px solid var(--sr-border);border-radius:12px;background:var(--sr-panel);color:var(--sr-text)}
+.sr-root .rs-reason-dialog::backdrop{background:rgb(0 0 0 / 60%)}
+.sr-root .rs-reason-shop{color:var(--sr-muted);font-size:14px}
+.sr-root .rs-reason-dialog h2{font-size:20px;margin:3px 0 12px}
+.sr-root .rs-reason-dialog .rs-reason-text{width:100%;height:min(320px,44dvh);resize:vertical;padding:12px;border:1px solid var(--sr-border);border-radius:7px;background:var(--sr-input);color:var(--sr-text);font-size:15px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.sr-root .rs-reason-message:not(:empty){margin-top:8px;color:var(--sr-warning)}
+.sr-root .rs-reason-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 .sr-root .rs-toolbar{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;margin-bottom:12px;min-height:36px;min-width:0}
 .sr-root .rs-search{width:220px;min-width:100px;max-width:240px;height:36px;font-size:14px;flex:0 1 220px}
 .sr-root .rs-toolbar>.sr-multi{flex:0 0 auto;min-width:95px}
