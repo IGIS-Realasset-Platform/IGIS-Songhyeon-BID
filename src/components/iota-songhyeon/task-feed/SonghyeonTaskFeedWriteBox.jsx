@@ -31,6 +31,7 @@ import {
 } from '../../../data/songhyeonTaskFeedOptions.js';
 import SonghyeonMemberAvatar from '../SonghyeonMemberAvatar.jsx';
 import { toggleFeedBold } from '../../../lib/songhyeonFeedBold.js';
+import { resolveFeedCompany } from '../../../lib/songhyeonTaskFeedStakeholders.js';
 
 // IOTA WorkspaceActivityLog/LogWriteBox를 송현 데이터 계약에 맞춰 이식한 작성 폼입니다.
 // 댓글·반응은 목록 상세에서 다루며, 첨부파일은 게시글에만 연결합니다.
@@ -412,6 +413,7 @@ function TaskFeedWriteBoxForm({ actor, options = {}, tasks = [], initialPost = n
   const [title, setTitle] = useState(text(initialPost?.title || initialPost?.summary));
   const [content, setContent] = useState(text(initialPost?.content || initialPost?.body || initialPost?.rawText || initialPost?.raw_text));
   const [stakeholderCompany, setStakeholderCompany] = useState(initialStakeholder.companyName);
+  const [newCompanySelected, setNewCompanySelected] = useState(false);
   const [stakeholderContact, setStakeholderContact] = useState(initialStakeholder.contactName);
   const [visibilityGroups, setVisibilityGroups] = useState(permissionValues(initialPermissions, 'groups'));
   const [visibilityIndividuals, setVisibilityIndividuals] = useState(matchedInitialIndividuals);
@@ -440,9 +442,14 @@ function TaskFeedWriteBoxForm({ actor, options = {}, tasks = [], initialPost = n
   const selectedIndividualMembers = members.filter((member) => visibilityIndividuals.includes(member.id));
   const project = projects.find((entry) => entry.value === projectCode) || projects[0];
   const stakeholderCompanies = unique(stakeholders.map((entry) => entry.companyName));
+  const company = resolveFeedCompany(stakeholderCompany, stakeholderCompanies);
+  const selectNewCompany = () => {
+    setStakeholderCompany(company.name);
+    setNewCompanySelected(true);
+  };
   const stakeholderContacts = unique([
     ...stakeholders
-      .filter((entry) => !stakeholderCompany || entry.companyName === stakeholderCompany)
+      .filter((entry) => !company.name || entry.companyName === company.name)
       .map((entry) => entry.contactName),
     ...members.map((member) => member.name),
   ]);
@@ -537,8 +544,8 @@ function TaskFeedWriteBoxForm({ actor, options = {}, tasks = [], initialPost = n
         workDate,
         title: title.trim(),
         content: content.trim(),
-        stakeholder: stakeholderCompany || stakeholderContact
-          ? { companyName: stakeholderCompany, contactName: stakeholderContact }
+        stakeholder: company.name || text(stakeholderContact)
+          ? { companyName: company.name, contactName: stakeholderContact }
           : null,
         permissions: { groups: visibilityGroups, individuals: visibilityIndividuals },
         mentions: activeMentions,
@@ -552,6 +559,7 @@ function TaskFeedWriteBoxForm({ actor, options = {}, tasks = [], initialPost = n
         setTitle('');
         setContent('');
         setStakeholderCompany('');
+        setNewCompanySelected(false);
         setStakeholderContact('');
         setVisibilityGroups([]);
         setVisibilityIndividuals([]);
@@ -580,7 +588,7 @@ function TaskFeedWriteBoxForm({ actor, options = {}, tasks = [], initialPost = n
       setError('제목과 내용을 입력해 주세요.');
       return;
     }
-    if (!stakeholderCompany && stakeholderContact) {
+    if (!company.name && stakeholderContact.trim()) {
       setError('담당자를 기록하려면 회사·기관명을 먼저 입력해 주세요.');
       return;
     }
@@ -716,7 +724,12 @@ function TaskFeedWriteBoxForm({ actor, options = {}, tasks = [], initialPost = n
           <span className="shrink-0 text-[12px] font-black text-[#8f8f94]">이해관계자</span>
           <label className="relative min-w-[150px] flex-1">
             <span className="sr-only">회사·기관명</span>
-            <input list={`${formId}-stakeholder-companies`} value={stakeholderCompany} onChange={(event) => { setStakeholderCompany(event.target.value); setStakeholderContact(''); }} placeholder="회사·기관명" className="h-10 w-full rounded-[9px] border border-[#414141] bg-[#222] px-3 text-[13px] text-white outline-none focus:border-[#4f89b7]" />
+            <input list={`${formId}-stakeholder-companies`} maxLength={200} value={stakeholderCompany} onChange={(event) => { setStakeholderCompany(event.target.value); setStakeholderContact(''); setNewCompanySelected(false); }} onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229 && company.isNew) {
+                event.preventDefault();
+                selectNewCompany();
+              }
+            }} placeholder="회사·기관명" className="h-10 w-full rounded-[9px] border border-[#414141] bg-[#222] px-3 text-[13px] text-white outline-none focus:border-[#4f89b7]" />
             <datalist id={`${formId}-stakeholder-companies`}>{stakeholderCompanies.map((entry) => <option key={entry} value={entry} />)}</datalist>
           </label>
           <label className="relative min-w-[130px] flex-1">
@@ -735,6 +748,12 @@ function TaskFeedWriteBoxForm({ actor, options = {}, tasks = [], initialPost = n
           <button type="button" onClick={() => setShowVisibility(true)} className="flex h-10 items-center gap-2 rounded-[9px] border border-[#914743] px-4 text-[13px] font-black text-[#e17f79] hover:bg-[#ff453a]/5"><LockKeyhole size={15} />열람권한</button>
           {editMode && <button type="button" onClick={onCancel} className="h-10 rounded-[9px] border border-[#494949] px-5 text-[13px] font-black text-[#bbb]">취소</button>}
           <button type="button" onClick={requestSave} disabled={submitting} className="h-10 rounded-[9px] bg-[#2b8de4] px-7 text-[13px] font-black text-white disabled:cursor-not-allowed disabled:opacity-50">{submitting ? '저장 중...' : editMode ? '수정 완료' : '작성하기'}</button>
+          {company.isNew && (
+            <div className="flex w-full flex-wrap items-center gap-2 text-[13px]">
+              {!newCompanySelected && <button type="button" onClick={selectNewCompany} className="max-w-full truncate rounded-md border border-[#47637a] px-3 py-1.5 text-[#acd0e9]">+ ‘{company.name}’ 신규 이해관계자로 선택</button>}
+              <span role="status" className="break-all text-[#b3b3bb]">{newCompanySelected ? `‘${company.name}’ 선택됨. ` : ''}게시글을 저장하면 이해관계자 목록에도 등록됩니다.</span>
+            </div>
+          )}
           {error && <p role="alert" className="w-full pt-1 text-[12px] font-bold text-[#ff8179]">{error}</p>}
         </footer>
       </section>

@@ -1,3 +1,11 @@
+// A typed company becomes a shared directory entry only when the post is saved.
+export function resolveFeedCompany(input, companies) {
+  const name = input.trim();
+  const key = (value) => value.trim().normalize('NFC').toLowerCase();
+  const existing = companies.find(company => key(company) === key(name));
+  return { name: existing || name, isNew: Boolean(name && !existing) };
+}
+
 export const formatTaskFeedStakeholder = (stakeholder) => {
   if (!stakeholder) return '';
   if (typeof stakeholder === 'string') return stakeholder.trim();

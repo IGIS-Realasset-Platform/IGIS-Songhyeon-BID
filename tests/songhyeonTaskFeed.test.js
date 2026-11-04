@@ -293,7 +293,7 @@ test('작성 UI의 이해관계자는 회사·기관명과 담당자명만 입�
   const saveCallStart = writeBox.indexOf('const savedPost =', payloadStart);
   assert.ok(payloadStart >= 0 && saveCallStart > payloadStart, '게시글 저장 payload 구간을 찾을 수 없습니다.');
   const payload = writeBox.slice(payloadStart, saveCallStart);
-  assert.match(payload, /stakeholder:\s*stakeholderCompany\s*\|\|\s*stakeholderContact\s*\?\s*\{\s*companyName:\s*stakeholderCompany,\s*contactName:\s*stakeholderContact\s*\}\s*:\s*null/);
+  assert.match(payload, /stakeholder:\s*company\.name\s*\|\|\s*text\(stakeholderContact\)\s*\?\s*\{\s*companyName:\s*company\.name,\s*contactName:\s*stakeholderContact\s*\}\s*:\s*null/);
   assert.doesNotMatch(payload, /stakeholderCategory|\bcategory\s*:/,
     '새 게시글 payload에는 legacy 이해관계자 분류를 저장하면 안 됩니다.');
 });
@@ -310,7 +310,7 @@ test('입력한 회사·기관명과 담당자명은 작성·수정 RPC를 거�
   assert.ok(payloadStart >= 0 && saveCallStart > payloadStart, '게시글 저장 payload 구간을 찾을 수 없습니다.');
   const formPayload = writeBox.slice(payloadStart, saveCallStart);
   assert.match(formPayload,
-    /stakeholder:\s*stakeholderCompany\s*\|\|\s*stakeholderContact\s*\?\s*\{\s*companyName:\s*stakeholderCompany,\s*contactName:\s*stakeholderContact\s*\}\s*:\s*null/,
+    /stakeholder:\s*company\.name\s*\|\|\s*text\(stakeholderContact\)\s*\?\s*\{\s*companyName:\s*company\.name,\s*contactName:\s*stakeholderContact\s*\}\s*:\s*null/,
     '회사·기관명과 담당자명을 하나의 stakeholder payload로 전달해야 합니다.');
 
   const rpcPayloadStart = repository.indexOf('const postRpcPayload =');
@@ -432,7 +432,7 @@ test('담당자명 자동완성은 회사별 외부 연락처와 전체 내부 �
   const contacts = writeBox.slice(contactsStart, contactsEnd);
   assert.match(contacts, /unique\(\s*\[/,
     '외부 연락처와 내부 멤버를 합친 뒤 전체 후보를 중복 제거해야 합니다.');
-  assert.match(contacts, /\.\.\.stakeholders\s*\.filter\(\(entry\)\s*=>\s*!stakeholderCompany\s*\|\|\s*entry\.companyName === stakeholderCompany\)\s*\.map\(\(entry\)\s*=>\s*entry\.contactName\)/,
+  assert.match(contacts, /\.\.\.stakeholders\s*\.filter\(\(entry\)\s*=>\s*!company\.name\s*\|\|\s*entry\.companyName === company\.name\)\s*\.map\(\(entry\)\s*=>\s*entry\.contactName\)/,
     '외부 이해관계자 연락처에는 선택한 회사·기관 필터를 유지해야 합니다.');
   assert.match(contacts, /\.\.\.members\.map\(\(member\)\s*=>\s*member\.name\)/,
     '내부 options.members 이름은 담당자명 후보에 항상 합쳐야 합니다.');

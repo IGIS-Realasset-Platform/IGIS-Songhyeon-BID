@@ -4,7 +4,15 @@ import { readFile } from 'node:fs/promises';
 import {
   buildTaskFeedStakeholderFilterOptions,
   formatTaskFeedStakeholder,
+  resolveFeedCompany,
 } from '../src/lib/songhyeonTaskFeedStakeholders.js';
+
+test('새 회사는 글 저장 시 등록할 이름으로, 기존 회사는 원래 표기로 사용한다', () => {
+  assert.deepEqual(resolveFeedCompany(' 어반플레이 ', ['서울시']), { name: '어반플레이', isNew: true });
+  assert.deepEqual(resolveFeedCompany('어반플레이'.normalize('NFD'), ['어반플레이']), { name: '어반플레이', isNew: false });
+  assert.deepEqual(resolveFeedCompany(' igis ', ['IGIS']), { name: 'IGIS', isNew: false });
+  assert.deepEqual(resolveFeedCompany('  ', []), { name: '', isNew: false });
+});
 
 test('회사·담당자 객체를 필터에 표시하고 비교할 문자열로 변환한다', () => {
   assert.deepEqual(buildTaskFeedStakeholderFilterOptions([
