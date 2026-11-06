@@ -644,7 +644,7 @@ export default function SonghyeonTaskFeed({ renderHeader }) {
                     </div>
                     <div data-feed-detail-content className="w-full min-w-0">
                       <h3 className="mt-5 text-[18px] font-bold leading-7 text-white">{post.title || '업무 메시지'}</h3>
-                      <div className="mt-3 whitespace-pre-wrap break-words text-[14px] leading-7 text-[#D1D1D6]"><LinkifiedText text={post.content} mentions={post.mentions} /></div>
+                      <div className="mt-3 whitespace-pre-wrap break-words text-[15px] leading-[27px] text-[#D1D1D6]"><LinkifiedText text={post.content} mentions={post.mentions} /></div>
                     </div>
 
                     {post.attachments.length ? <div className="mt-5 flex flex-wrap gap-2 border-t border-[#333] pt-4">{post.attachments.map((file) => <button key={file.id || file.path || file.name} type="button" onClick={() => handleDownloadAttachment(file)} className="flex items-center gap-2 rounded-[8px] border border-[#444] bg-[#272727] px-3 py-2 text-[12px] text-[#D1D1D6] hover:border-[#666]"><FileText size={14} />{file.name}<Download size={13} className="text-[#86868B]" /></button>)}</div> : null}
