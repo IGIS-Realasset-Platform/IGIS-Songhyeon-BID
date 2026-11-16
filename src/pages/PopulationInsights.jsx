@@ -207,7 +207,7 @@ export default function PopulationInsights() {
         </section>
 
         <section className="mt-14 rounded-[24px] border border-[#497ba3]/40 bg-[#21303b] px-7 py-7">
-          <div className="flex items-center gap-2 text-[#9ecbed]"><Clock3 size={19} /><p className="text-[15px] font-bold">송현 BID 적용 과제</p></div>
+          <div className="flex items-center gap-2 text-[#9ecbed]"><Clock3 size={19} /><p className="text-[15px] font-bold">송현·인사 TMO 적용 과제</p></div>
           <h2 className="mt-3 text-[29px] font-semibold text-white">시간대별 인구 차이를 실제 이동과 참여로 전환하는 조건을 검증합니다.</h2>
           <div className="mt-6 grid grid-cols-3 gap-3">
             {ACTIONS.map((action, index) => (

@@ -57,7 +57,7 @@ export default function SonghyeonIntegratedExecutionPlan() {
     <section id="execution-framework" className="mx-auto w-[1200px] max-w-full bg-[#1F1F1E] pb-[20px] pt-[38px] text-[#E5E5E5]">
       <div className="mb-[32px]">
         <div>
-          <h1 className="text-[28px] font-bold leading-tight">송현 BID 종합실행계획</h1>
+          <h1 className="text-[28px] font-bold leading-tight">송현·인사 TMO 종합실행계획</h1>
           <p className="mt-3 max-w-[780px] text-[14px] leading-6 text-[#bbb9af]">
             통합업무보드의 개별 업무가 어떤 목적과 순서 안에서 움직이는지 설명합니다.<br />
             위에서 업무를 수행하고, 아래에서 현재 단계의 질문·수행업무·결과물·단계전환 기준을 함께 확인합니다.

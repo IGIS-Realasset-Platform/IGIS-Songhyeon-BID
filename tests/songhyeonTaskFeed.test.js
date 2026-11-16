@@ -73,8 +73,8 @@ test('업무 피드는 IOTA 실제 게시판의 열 구조·작성 프롬프트�
     read('src/data/songhyeonTaskFeedOptions.js'),
   ]);
 
-  assert.doesNotMatch(feed, /송현 BID 업무 메시지/, 'WorkspacePageHeader 아래에 내부 중복 제목을 다시 표시하면 안 됩니다.');
-  assert.doesNotMatch(feed, /<span>프로젝트<\/span>/, '모든 게시글이 송현 BID이므로 목록에 프로젝트 열을 중복 표시하면 안 됩니다.');
+  assert.doesNotMatch(feed, /송현·인사 TMO 업무 메시지/, 'WorkspacePageHeader 아래에 내부 중복 제목을 다시 표시하면 안 됩니다.');
+  assert.doesNotMatch(feed, /<span>프로젝트<\/span>/, '모든 게시글이 송현·인사 TMO이므로 목록에 프로젝트 열을 중복 표시하면 안 됩니다.');
   for (const column of ['기능셀', '등록자', '내용', '이해관계자', '목적', '진행상태', '중요도', '등록일']) {
     assert.match(feed, new RegExp(column), `원본 게시판 열 누락: ${column}`);
   }
@@ -84,7 +84,7 @@ test('업무 피드는 IOTA 실제 게시판의 열 구조·작성 프롬프트�
   }
   assert.match(writeBox, /@/);
 
-  assert.deepEqual(SONGHYEON_FEED_PROJECTS, [{ value: 'SONGHYEON_BID', label: '송현 BID' }]);
+  assert.deepEqual(SONGHYEON_FEED_PROJECTS, [{ value: 'SONGHYEON_BID', label: '송현·인사 TMO' }]);
   assert.deepEqual(SONGHYEON_FEED_PURPOSES, ['공유', '협업', '리스크 판단', '의사결정']);
   assert.deepEqual(SONGHYEON_FEED_STATUSES, ['신규', '검토중', '진행중', '중단', '완료']);
   assert.deepEqual(SONGHYEON_FEED_PRIORITIES, ['높음', '중간', '낮음']);
@@ -540,7 +540,7 @@ test('검색은 최상단 WorkspacePageHeader actions에서 기존 피드 상태
   assert.ok(renderCallStart >= 0 && feedSectionStart > renderCallStart,
     'Feed가 게시판 section보다 먼저 WorkspacePageHeader actions를 요청해야 합니다.');
 
-  assert.doesNotMatch(feed, /송현 BID 업무 메시지|<h2\b[^>]*>\s*송현 BID/,
+  assert.doesNotMatch(feed, /송현·인사 TMO 업무 메시지|<h2\b[^>]*>\s*송현·인사 TMO/,
     '피드 본문에 예전 내부 제목을 남기면 안 됩니다.');
   assert.match(feed, /const \[searchQuery, setSearchQuery\] = useState\(['"]{2}\)/);
   assert.match(feed, /const \[currentPage, setCurrentPage\] = useState\(1\)/);

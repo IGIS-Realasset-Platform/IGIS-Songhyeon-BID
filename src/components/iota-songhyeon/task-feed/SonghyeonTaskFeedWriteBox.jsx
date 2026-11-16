@@ -537,7 +537,7 @@ function TaskFeedWriteBoxForm({ actor, options = {}, tasks = [], initialPost = n
       }
       const payload = {
         projectCode,
-        projectLabel: project?.label || '송현 BID',
+        projectLabel: project?.label || '송현·인사 TMO',
         purpose,
         status,
         priority,

@@ -73,7 +73,7 @@ test('로그인 첫 화면은 IOTA AuthSetup 원문과 단계형 UI를 그대로
   assert.match(login, /IFPDP 소개/);
   assert.match(login, /https:\/\/iotaseoul\.cloud\/home#page-1/);
   assert.match(login, /target="_blank"/);
-  assert.match(login, />Songhyeon BID<\/h1>/);
+  assert.match(login, />송현·인사 TMO<\/h1>/);
   assert.doesNotMatch(login, />IFPDP Songhyeon BID<\/h1>/);
   assert.match(login, /이지스 이메일을 입력해주세요\./);
   assert.match(login, /placeholder="이메일을 입력하세요\."/);
@@ -82,7 +82,7 @@ test('로그인 첫 화면은 IOTA AuthSetup 원문과 단계형 UI를 그대로
   assert.doesNotMatch(login, /로그인 없이 둘러보기|· 읽기 전용/u);
   assert.match(login, /패스워드를 입력해주세요\./);
   assert.match(login, /placeholder="패스워드를 입력하세요\."/);
-  assert.doesNotMatch(login, /승인된 송현 BID TF 계정으로 접속하세요/);
+  assert.doesNotMatch(login, /승인된 송현·인사 TMO TF 계정으로 접속하세요/);
   assert.doesNotMatch(login, /송현 전용 Supabase 연결 대기 중/);
   assert.doesNotMatch(login, />이메일<|>비밀번호</);
 });
@@ -152,7 +152,7 @@ test('거버넌스 하위 송현 멤버 라우트와 메뉴가 연결된다', as
   const app = await read('src/App.jsx');
   const layout = await read('src/components/Layout.jsx');
   assert.match(app, /governance\/internal/);
-  assert.match(layout, /송현 BID Member/);
+  assert.match(layout, /송현·인사 TMO Member/);
   assert.match(layout, /\/governance\/internal/);
 });
 
@@ -166,8 +166,8 @@ test('송현 멤버 화면은 DB 연결과 송현 TF fallback을 제공한다', 
   const page = await read('src/pages/governance/SonghyeonInternal.jsx');
   assert.match(page, /songhyeon_public_profiles/);
   assert.doesNotMatch(page, /\.select\([^\n]*email/);
-  assert.match(page, /송현 BID Member/);
-  assert.match(page, /송현 BID TF/);
+  assert.match(page, /송현·인사 TMO Member/);
+  assert.match(page, /송현·인사 TMO TF/);
   assert.doesNotMatch(page, /송현 전용 DB/);
   assert.doesNotMatch(page, /기준 조직안/);
 });

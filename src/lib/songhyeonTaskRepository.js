@@ -27,7 +27,7 @@ const requireSupabase = () => {
   return songhyeonSupabase;
 };
 const assertActor = (actor) => {
-  if (!actor?.userId) throw new SonghyeonTaskRepositoryError('인증된 송현 BID 멤버만 업무를 변경할 수 있습니다.');
+  if (!actor?.userId) throw new SonghyeonTaskRepositoryError('인증된 송현·인사 TMO 멤버만 업무를 변경할 수 있습니다.');
 };
 const isJeonGiyoungTaskOwner = (actor) => actor?.name === '전기영'
   && normalizedEmail(actor?.email) === 'jk.jeon@igisam.com';
@@ -75,9 +75,9 @@ const normalizedEmail = (value) => String(value || '').trim().toLowerCase();
 const emptyReactions = () => ({ like: [], check: [] });
 const reactionPayload = (row, member = {}) => ({
   userId: row.reactor_id || row.reactor_profile_id,
-  name: member.staff_name || row.reactor_name || normalizedEmail(row.reactor_email).split('@')[0] || '송현 BID TF',
+  name: member.staff_name || row.reactor_name || normalizedEmail(row.reactor_email).split('@')[0] || '송현·인사 TMO TF',
   email: member.email || row.reactor_email || '',
-  group: member.group_name || row.reactor_group_name || '송현 BID TF',
+  group: member.group_name || row.reactor_group_name || '송현·인사 TMO TF',
   photoPath: member.photo_path || row.reactor_photo_path || '',
   createdAt: row.created_at,
 });
@@ -89,7 +89,7 @@ const replyPayload = (row, member = {}, reactions = emptyReactions()) => ({
   authorId: row.author_id || row.author_profile_id,
   author: row.author_name,
   authorEmail: row.author_email,
-  authorGroup: member.group_name || row.author_group_name || '송현 BID TF',
+  authorGroup: member.group_name || row.author_group_name || '송현·인사 TMO TF',
   authorPhoto: member.photo_path || row.author_photo_path || '',
   reactions,
   createdAt: row.created_at,
@@ -103,7 +103,7 @@ const commentPayload = (row, member = {}, replies = [], reactions = emptyReactio
   authorId: row.author_id || row.author_profile_id,
   author: row.author_name,
   authorEmail: row.author_email,
-  authorGroup: member.group_name || row.author_group_name || '송현 BID TF',
+  authorGroup: member.group_name || row.author_group_name || '송현·인사 TMO TF',
   authorPhoto: member.photo_path || row.author_photo_path || '',
   replies,
   reactions,
@@ -145,7 +145,7 @@ export async function loadArchivedTasks() {
   const client = requireSupabase();
   const authenticated = await hasAuthenticatedSonghyeonSession(client);
   if (!authenticated) {
-    throw new SonghyeonTaskRepositoryError('보관된 업무는 인증된 송현 BID 멤버만 확인할 수 있습니다.');
+    throw new SonghyeonTaskRepositoryError('보관된 업무는 인증된 송현·인사 TMO 멤버만 확인할 수 있습니다.');
   }
   const rows = await run(
     client.from('songhyeon_tasks')
@@ -159,7 +159,7 @@ export async function loadArchivedTasks() {
 }
 
 export function subscribeToTasks(userId, onChange) {
-  if (!userId) throw new SonghyeonTaskRepositoryError('인증된 송현 BID 멤버만 업무 변경을 확인할 수 있습니다.');
+  if (!userId) throw new SonghyeonTaskRepositoryError('인증된 송현·인사 TMO 멤버만 업무 변경을 확인할 수 있습니다.');
   const client = requireSupabase();
   const channel = client.channel(`songhyeon-tasks:${userId}:${crypto.randomUUID()}`);
   channel.on('postgres_changes', {
@@ -180,7 +180,7 @@ export function subscribeToTasks(userId, onChange) {
 }
 
 export async function loadTaskDiscussionUnreadSourceKeys(userId) {
-  if (!userId) throw new SonghyeonTaskRepositoryError('인증된 송현 BID 멤버만 새 댓글을 확인할 수 있습니다.');
+  if (!userId) throw new SonghyeonTaskRepositoryError('인증된 송현·인사 TMO 멤버만 새 댓글을 확인할 수 있습니다.');
   const rows = await run(
     requireSupabase().rpc('get_songhyeon_task_discussion_unread_counts'),
     '새 업무 댓글을 확인하지 못했습니다.',
@@ -198,7 +198,7 @@ export async function markTaskDiscussionRead(sourceKey, actor = {}) {
 }
 
 export function subscribeToTaskDiscussionUnread(userId, onChange) {
-  if (!userId) throw new SonghyeonTaskRepositoryError('인증된 송현 BID 멤버만 새 댓글을 확인할 수 있습니다.');
+  if (!userId) throw new SonghyeonTaskRepositoryError('인증된 송현·인사 TMO 멤버만 새 댓글을 확인할 수 있습니다.');
   const client = requireSupabase();
   const channel = client.channel(`songhyeon-task-discussion-unread:${userId}:${crypto.randomUUID()}`);
   for (const table of ['songhyeon_task_comments', 'songhyeon_task_comment_replies']) {

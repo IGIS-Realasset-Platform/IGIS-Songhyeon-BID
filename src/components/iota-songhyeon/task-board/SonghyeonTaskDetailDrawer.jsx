@@ -117,7 +117,7 @@ export default function SonghyeonTaskDetailDrawer({ task, onClose, onBackdropCli
   const taskSourceKey = task?.sourceKey;
 
   const [repositoryError, setRepositoryError] = useState('');
-  const actor = { userId: user?.id, email: user?.email, name: member?.staff_name || user?.email || '송현 BID TF' };
+  const actor = { userId: user?.id, email: user?.email, name: member?.staff_name || user?.email || '송현·인사 TMO TF' };
   const canDeleteActivity = !detailReadOnly && member?.staff_name === '전기영' && user?.email?.toLowerCase() === 'jk.jeon@igisam.com';
 
 
@@ -296,7 +296,7 @@ export default function SonghyeonTaskDetailDrawer({ task, onClose, onBackdropCli
       <aside data-task-detail-drawer data-pmo-task-detail-drawer className="absolute inset-y-0 right-0 max-w-full flex pl-10 pointer-events-auto">
         <div className="w-screen max-w-[550px] transform transition-transform duration-300 ease-in-out flex h-full flex-col border-l border-[#3c3c3c]/80 bg-[#1c1c1e]/95 text-white shadow-2xl backdrop-blur-xl">
           <header className="sticky top-0 z-20 flex items-center justify-between border-b border-[#3c3c3c]/80 bg-[#1c1c1e]/90 px-[10px] py-[7px]">
-            <div className="flex flex-wrap items-center gap-2"><span className="rounded bg-white/10 px-2 py-0.5 font-mono text-[12px] font-bold text-[#86868B]">{task.displayId}</span><span className="rounded border border-[#3c3c3c] bg-[#3A3A3C] px-2 py-0.5 text-[12px] font-bold">송현 BID</span><span className="rounded border border-[#3c3c3c] bg-white/5 px-2 py-0.5 text-[12px] font-bold">{task.stage}</span></div>
+            <div className="flex flex-wrap items-center gap-2"><span className="rounded bg-white/10 px-2 py-0.5 font-mono text-[12px] font-bold text-[#86868B]">{task.displayId}</span><span className="rounded border border-[#3c3c3c] bg-[#3A3A3C] px-2 py-0.5 text-[12px] font-bold">송현·인사 TMO</span><span className="rounded border border-[#3c3c3c] bg-white/5 px-2 py-0.5 text-[12px] font-bold">{task.stage}</span></div>
             <button type="button" onClick={onClose} aria-label="업무 상세 닫기" className="grid h-9 w-9 cursor-pointer place-items-center rounded-full text-[20px] font-bold text-[#86868B] hover:bg-white/5 hover:text-white">✕</button>
           </header>
 

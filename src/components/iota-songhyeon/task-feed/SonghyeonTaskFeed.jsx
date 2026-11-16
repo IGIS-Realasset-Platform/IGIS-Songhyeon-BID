@@ -144,7 +144,7 @@ function LinkifiedText({ text, mentions = [] }) {
 const normalizePost = (post) => ({
   ...post,
   id: postIdOf(post),
-  project: valueOf(post.projectName, valueOf(post.projectLabel, valueOf(post.project_label, valueOf(post.project, '송현 BID')))),
+  project: valueOf(post.projectName, valueOf(post.projectLabel, valueOf(post.project_label, valueOf(post.project, '송현·인사 TMO')))),
   cell: valueOf(post.cell, valueOf(post.functionCell, valueOf(post.function_cell, valueOf(post.author?.group, valueOf(post.authorGroup, post.author_group))))),
   authorId: valueOf(post.author?.userId, valueOf(post.authorId, post.author_id)),
   authorName: valueOf(post.author?.name, valueOf(post.authorName, valueOf(post.author_name, valueOf(post.writerName, post.writer_name)))),
@@ -639,7 +639,7 @@ export default function SonghyeonTaskFeed({ renderHeader }) {
                 {isExpanded ? (
                   <div className="border-t border-[#38383A] bg-[#202020] px-8 py-6">
                     <div data-feed-detail-header className="flex items-start justify-between gap-6">
-                      <div className="flex min-w-0 items-center gap-2"><Avatar profile={{ name: post.authorName, photoPath: post.authorPhotoPath }} /><div className="min-w-0"><div className="flex min-w-0 items-center gap-2"><strong className="truncate text-[14px] text-white">{post.authorName}</strong>{isRecent(post.createdAt, post.updatedAt) ? <b className="rounded-[3px] bg-[#ff3b30] px-1 py-0.5 text-[10px] leading-none text-white">N</b> : null}<span className="shrink-0 rounded-[4px] bg-[#82afb9]/10 px-2 py-0.5 text-[11px] font-bold text-[#82afb9]">{post.cell || post.authorGroup || '송현 BID'}</span></div><span className="text-[11px] text-[#86868B]">{displayDateTime(post.createdAt)}</span></div></div>
+                      <div className="flex min-w-0 items-center gap-2"><Avatar profile={{ name: post.authorName, photoPath: post.authorPhotoPath }} /><div className="min-w-0"><div className="flex min-w-0 items-center gap-2"><strong className="truncate text-[14px] text-white">{post.authorName}</strong>{isRecent(post.createdAt, post.updatedAt) ? <b className="rounded-[3px] bg-[#ff3b30] px-1 py-0.5 text-[10px] leading-none text-white">N</b> : null}<span className="shrink-0 rounded-[4px] bg-[#82afb9]/10 px-2 py-0.5 text-[11px] font-bold text-[#82afb9]">{post.cell || post.authorGroup || '송현·인사 TMO'}</span></div><span className="text-[11px] text-[#86868B]">{displayDateTime(post.createdAt)}</span></div></div>
                       {(canManageFeedStatus || (isAuthor && !isReadOnly)) ? <div className="flex shrink-0 items-center gap-2">{canManageFeedStatus ? <label className="flex h-8 items-center gap-2 rounded-[7px] border border-[#3e566b] bg-[#24313b] px-2"><span className="text-[11px] font-bold text-[#8eb8dc]">진행상태</span><select aria-label="게시글 진행상태 변경" value={post.status} disabled={statusPendingId === post.id} onChange={(event) => handleUpdatePostStatus(post.id, event.target.value)} className="cursor-pointer bg-transparent text-[12px] font-bold text-white outline-none disabled:cursor-wait disabled:opacity-50">{FEED_STATUS_OPTIONS.map((status) => <option key={status} value={status} className="bg-[#222] text-white">{status}</option>)}</select></label> : null}{isAuthor && !isReadOnly ? <><button type="button" onClick={() => setEditingPost(post)} className="flex h-8 items-center gap-1 rounded-[7px] border border-[#444] px-3 text-[12px] text-[#A1A1AA] hover:text-white"><Pencil size={12} />수정하기</button><button type="button" onClick={() => setDeleteTarget({ type: 'post', post })} className="flex h-8 items-center gap-1 rounded-[7px] border border-[#5a3937] px-3 text-[12px] text-[#cc8580]"><Trash2 size={12} />삭제</button></> : null}</div> : null}
                     </div>
                     <div data-feed-detail-content className="w-full min-w-0">
@@ -692,7 +692,7 @@ export default function SonghyeonTaskFeed({ renderHeader }) {
           exitGuestMode();
           navigate('/login');
         }}
-        description="업무피드의 상세 내용과 댓글은 송현 BID 멤버 로그인 후 확인할 수 있습니다."
+        description="업무피드의 상세 내용과 댓글은 송현·인사 TMO 멤버 로그인 후 확인할 수 있습니다."
       />
 
         {selectedTask ? <SonghyeonTaskDetailDrawer key={taskKeyOf(selectedTask)} task={selectedTask} onClose={() => setSelectedTask(null)} onSaved={(updated) => setSelectedTask(updated)} /> : null}

@@ -91,7 +91,7 @@ const insertScheduleRow = (items, row) => {
 
 export default function SonghyeonDetailedSchedule() {
     const { user, member, isReadOnly } = useSonghyeonAuth();
-    const actor = { userId: user?.id, email: user?.email, name: member?.staff_name || user?.email || '송현 BID TF' };
+    const actor = { userId: user?.id, email: user?.email, name: member?.staff_name || user?.email || '송현·인사 TMO TF' };
     const canManageScheduleLinks = !isReadOnly && Boolean(user?.id && member);
     const canManageScheduleRows = canManageScheduleLinks && member?.staff_name === '전기영' && user?.email?.toLowerCase() === 'jk.jeon@igisam.com';
     const [scheduleItems, setScheduleItems] = useState(() => buildNovemberSchedule().items);
@@ -274,7 +274,7 @@ export default function SonghyeonDetailedSchedule() {
             <div className="rounded-t-[31px] border-b border-[#3c3c3c] bg-[#272726] px-5 py-4">
                 <div className="flex items-center justify-between gap-5">
                     <div className="flex min-w-0 items-center gap-2.5">
-                        <h2 className="shrink-0 text-[17px] font-bold text-[#E5E5E5]">송현 BID 통합 상세 일정</h2>
+                        <h2 className="shrink-0 text-[17px] font-bold text-[#E5E5E5]">송현·인사 TMO 통합 상세 일정</h2>
                         <span className="shrink-0 rounded-full border border-[#505050]/60 bg-white/[0.04] px-2 py-0.5 text-[10px] font-bold text-[#86868B]">8–11월</span>
                         <p className="truncate text-[12px] text-[#86868B]">업무보드 기록 + 11월 검토안 · 보고 후 일정 미정</p>
                     </div>

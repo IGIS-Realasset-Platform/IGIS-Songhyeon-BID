@@ -62,7 +62,7 @@ test('03 공통 인사이트 도출은 PDF Summary & Insight의 결론 흐름을
   assert.match(page, /SUMMARY &amp; INSIGHT/);
   assert.match(page, /53개는 실패 사례가 아니다/);
   assert.match(page, /재원은 세 층으로 분리한다/);
-  assert.match(page, /송현 의사결정 체크포인트/);
+  assert.match(page, /송현·인사 의사결정 체크포인트/);
   assert.match(page, /mt-3 whitespace-nowrap text-\[30px\]/);
   assert.match(page, /<div className="mt-4 space-y-3">/);
   assert.match(page, /rounded-\[14px\] border border-white\/8 bg-black\/15/);

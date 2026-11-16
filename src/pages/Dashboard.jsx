@@ -154,7 +154,7 @@ export default function Dashboard() {
     {
       path: '/map-activities/integrated-map',
       label: '통합지도',
-      title: '송현을 한 장의 지도에서',
+      title: '송현·인사를 한 장의 지도에서',
       description: '운영구역·자산·점포·기관 데이터를 한곳에 연결해 장소의 조건과 관계를 입체적으로 확인합니다.',
       meta: '21개 데이터셋 · 공간 통합 탐색',
       icon: <Layers3 size={21} />,
@@ -163,7 +163,7 @@ export default function Dashboard() {
     {
       path: '/map-activities/boundary',
       label: '운영구역',
-      title: 'BID 운영구역의 대안을 비교합니다.',
+      title: 'TMO 운영구역의 대안을 비교합니다.',
       description: '도로·필지·보행 흐름을 기준으로 세 가지 운영구역 대안과 각각의 판단 근거를 비교합니다.',
       meta: unavailable.has('map') ? '운영 범위 비교' : `${data.mapOverview?.boundaries?.length || 0}개 운영 대안`,
       icon: <ScanSearch size={21} />,
@@ -202,7 +202,7 @@ export default function Dashboard() {
       path: '/map-activities/population',
       label: '인구·이용패턴',
       title: '시간대에 따라 달라지는 이용을 확인합니다.',
-      description: '내국인과 외국인의 지역별·시간대별 생활·체류인구를 비교해 송현과 주변 권역의 연결 가능성을 확인합니다.',
+      description: '내국인과 외국인의 지역별·시간대별 생활·체류인구를 비교해 송현·인사와 주변 권역의 연결 가능성을 확인합니다.',
       meta: '4개 지역 · 40개 격자 · 606일',
       icon: <UsersRound size={21} />,
       className: 'col-span-3 bg-[#222728]',
@@ -243,9 +243,9 @@ export default function Dashboard() {
         </div>
 
         <div className="mx-auto flex min-h-[720px] w-[1200px] max-w-full flex-col px-6 pb-12 pt-[92px]">
-          <div className="text-[14px] font-bold text-[#8fc7ff]">송현 BID 프로젝트</div>
+          <div className="text-[14px] font-bold text-[#8fc7ff]">송현·인사 TMO 프로젝트</div>
           <h1 className="mt-8 max-w-[990px] text-[70px] font-semibold leading-[1.02] text-white">
-            송현을 하나의 장소가 아니라,<br />함께 운영되는 <span className="bg-gradient-to-r from-[#badaf5] via-[#9bc9ef] to-[#7ca9d3] bg-clip-text text-transparent">도시 경험</span>으로.
+            송현·인사를 함께 운영하는<br />하나의 <span className="bg-gradient-to-r from-[#badaf5] via-[#9bc9ef] to-[#7ca9d3] bg-clip-text text-transparent">도시 경험</span>으로.
           </h1>
           <a
             href="/songhyeon-bid-direction-execution-plan-260813.pdf"
@@ -261,7 +261,7 @@ export default function Dashboard() {
             <article>
               <p className="text-[14px] font-bold text-[#8fc7ff]">프로젝트 정의</p>
               <p className="mt-3 text-[17px] leading-[1.7] text-[#b0b0b5]">
-                송현 BID 프로젝트는 열린송현녹지광장과 주변의 자산·상권·기관을<br />
+                송현·인사 TMO 프로젝트는 송현·인사 권역의 자산·상권·문화기관을<br />
                 하나의 운영 체계로 연결해, 장소의 가치를 지속적으로 만들고 관리하는 도심 운영모델을<br />
                 설계·검증하는 프로젝트입니다.
               </p>
@@ -269,7 +269,7 @@ export default function Dashboard() {
             <article className="border-t border-white/[0.14] pt-6">
               <p className="text-[14px] font-bold text-[#8fc7ff]">이지스가 추진하는 이유</p>
               <p className="mt-3 text-[17px] leading-[1.7] text-[#b0b0b5]">
-                이지스는 송현 일대 자산의 운영 경험과 데이터를 바탕으로, 개별 자산을 넘어<br />
+                이지스는 송현·인사 일대 자산의 운영 경험과 데이터를 바탕으로, 개별 자산을 넘어<br />
                 지역 전체의 이용 경험과 경쟁력을 높일 수 있는 민관 협력의 실행 구조를 만들기 위해<br />
                 이 프로젝트를 추진합니다.
               </p>
@@ -286,7 +286,7 @@ export default function Dashboard() {
 
           <div className="mt-auto divide-y divide-white/[0.08] border-t border-white/[0.12] pt-2">
             {[
-              ['WHAT', '장소를 운영체계로 전환', '공간·서비스·관계를 하나의 BID 운영모델로 연결합니다.'],
+              ['WHAT', '장소를 운영체계로 전환', '공간·서비스·관계를 하나의 TMO 운영모델로 연결합니다.'],
               ['WHY', '결정 가능한 근거 구축', '데이터와 현장 관찰을 검증 가능한 결정 기준으로 바꿉니다.'],
               ['OUTCOME', '검증된 실행체계 축적', 'MVP·운영 SOP·성과지표와 다음 확산 조건을 남깁니다.'],
             ].map(([label, title, description]) => (
@@ -437,8 +437,8 @@ export default function Dashboard() {
             <div className="flex items-end justify-between gap-10 border-b border-white/[0.09] px-8 py-7">
               <div>
                 <div className="flex items-center gap-3 text-[#8fc5bc]"><MapPinned size={21} /><p className="text-[15px] font-bold">공간·활동 현황</p></div>
-                <h3 className="mt-4 text-[30px] font-semibold text-white">8개의 관점으로 송현의 실행 조건을 확인합니다.</h3>
-                <p className="mt-3 text-[16px] leading-[1.65] text-[#929297]">운영구역·자산·상권·활동·인구·기관 데이터를 연결해 송현의 현재 조건과 실행 가능성을 구체적으로 확인합니다.</p>
+                <h3 className="mt-4 text-[30px] font-semibold text-white">8개의 관점으로 송현·인사의 실행 조건을 확인합니다.</h3>
+                <p className="mt-3 text-[16px] leading-[1.65] text-[#929297]">운영구역·자산·상권·활동·인구·기관 데이터를 연결해 송현·인사의 현재 조건과 실행 가능성을 구체적으로 확인합니다.</p>
               </div>
               <Link to="/map-activities/integrated-map" className="inline-flex shrink-0 cursor-pointer items-center gap-2 text-[15px] font-bold text-[#9ccfca] hover:text-white">전체 지도에서 시작 <ArrowUpRight size={16} /></Link>
             </div>
@@ -481,7 +481,7 @@ export default function Dashboard() {
                   <Link key={post.id} to={isGuest ? '/feed' : `/feed/${encodeURIComponent(post.id)}`} className="group grid min-h-[76px] cursor-pointer grid-cols-[1fr_auto] items-center gap-5 border-b border-white/[0.07] px-6 py-4 last:border-b-0 hover:bg-white/[0.035]">
                     <div className="min-w-0">
                       <p className="truncate text-[17px] font-semibold text-[#dedee1] group-hover:text-white">{post.title || '제목 없음'}</p>
-                      <p className="mt-1.5 truncate text-[12px] text-[#7f7f84]">{post.author?.name || '송현 BID TF'} · {post.status}</p>
+                      <p className="mt-1.5 truncate text-[12px] text-[#7f7f84]">{post.author?.name || '송현·인사 TMO TF'} · {post.status}</p>
                     </div>
                     <span className="text-[11px] text-[#69696e]">{formatDate(post.workDate)}</span>
                   </Link>

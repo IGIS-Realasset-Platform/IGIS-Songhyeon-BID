@@ -10,7 +10,7 @@ const gates = SONGHYEON_GATE_STAGES;
 const importanceLevels = SONGHYEON_TASK_IMPORTANCE_LEVELS;
 
 const initialForm = {
-  projectCode: 'SONGHYEON_BID', projectName: '송현 BID', categoryMain: '', taskName: '',
+  projectCode: 'SONGHYEON_BID', projectName: '송현·인사 TMO', categoryMain: '', taskName: '',
   taskPurpose: '', sourceText: '', deliverables: '', gateStage: 'G0 기준선', stage: 'G0 기준선',
   leadDept: '', coopDepts: [], assignee: '', externalParty: '', supportNeeded: '', isBlocker: false,
   needsDecision: false, dueDate: '', status: '미착수', importanceLevel: '낮음',
@@ -86,7 +86,7 @@ export default function SonghyeonTaskEditorModal({ task = null, onClose, onCreat
     }
     setSaving(true); setError('');
     try {
-      const actor = { userId: user?.id, email: user?.email, name: member?.staff_name || user?.email || '송현 BID TF' };
+      const actor = { userId: user?.id, email: user?.email, name: member?.staff_name || user?.email || '송현·인사 TMO TF' };
       const payload = { ...form, assignee: normalizeSonghyeonAssignee(form.assignee), sourceText: form.taskPurpose };
       if (isEditing) {
         const updated = await updateTask(task.sourceKey, payload, actor);
@@ -109,7 +109,7 @@ export default function SonghyeonTaskEditorModal({ task = null, onClose, onCreat
           <div className="max-h-[68vh] overflow-y-auto pr-2 space-y-5 text-left timeline-scrollbar">
             <div className="flex items-center gap-4 flex-wrap text-[12px] font-bold bg-white/5 p-3 rounded-[12px] border border-[#3c3c3c]/50">
               <div className="flex items-center gap-1.5"><span className="text-[#86868B]">업무 ID:</span><span className="font-mono px-2 py-0.5 rounded bg-white/10 text-gray-300">{isEditing ? task.displayId : '신규'}</span></div>
-              <div className="flex items-center gap-1.5"><span className="text-[#86868B]">프로젝트:</span><span className="rounded bg-[#2a2a2c] border border-[#3c3c3c] px-2.5 py-1">송현 BID</span></div>
+              <div className="flex items-center gap-1.5"><span className="text-[#86868B]">프로젝트:</span><span className="rounded bg-[#2a2a2c] border border-[#3c3c3c] px-2.5 py-1">송현·인사 TMO</span></div>
               <div className="flex items-center gap-1.5"><span className="text-[#86868B]">업무분류:</span><select value={form.categoryMain} onChange={(e) => set('categoryMain', e.target.value)} className={selectClass} required><option value="">업무분류 선택</option>{options.categories.map((item) => <option key={item}>{item}</option>)}</select></div>
             </div>
 

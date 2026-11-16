@@ -1,6 +1,6 @@
 export const projectContext = {
-  name: '송현 BID 프로젝트',
-  positioning: '송현 일대의 플레이스메이킹·에리어매니지먼트 환경을 구축하는 1차 실증 프로젝트',
+  name: '송현·인사 TMO 프로젝트',
+  positioning: '송현·인사 일대의 플레이스메이킹·에리어매니지먼트 환경을 구축하는 1차 실증 프로젝트',
   coreValue: '자산·공간·입주사·파트너가 지속적으로 연결되는\n플레이스메이킹·에리어매니지먼트 환경 구축',
   definition:
     '현재 단계는 자산·공간·관계의 사실을 같은 기준으로 정리하고, 장소의 문제와 운영기회를 논의할 수 있는 공통 근거를 만드는 과정입니다.',
@@ -465,7 +465,7 @@ export const decisionBoundaries = [
   { item: '파트너 확정·계약구조', availableStage: '3–5단계', reason: '필요역량과 원가·책임 범위 확인 후 결정' },
   { item: '기획추진실의 서울시 세부 협의안', availableStage: '5단계 지원축', reason: '장소·운영 실증안과 필요한 대외조건을 갖춘 뒤 협의' },
   { item: '최종 성과지표·성과보상 체계', availableStage: '3–5단계', reason: '장소경험·운영성·참여성과의 검증항목 확정 후 설계' },
-  { item: 'SBD 확대·이전 방식', availableStage: '6단계 이후', reason: '송현 실증 결과와 전이조건 축적 후 검토' },
+  { item: 'SBD 확대·이전 방식', availableStage: '6단계 이후', reason: '송현·인사 실증 결과와 전이조건 축적 후 검토' },
 ];
 
 export const stageZeroExitCriteria = [

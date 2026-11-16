@@ -9,9 +9,9 @@ const guardrails = [
   ['단기 이벤트화', '일회성 행사나 마케팅 성과만으로 프로젝트를 평가하지 않음'],
   ['네트워킹의 목적화', '기업 소개 자체를 성과로 보지 않고 실제 참여조건과 실행 가능성까지 확인함'],
   ['선(先) 콘텐츠 선정', '현장 문제와 이용자 수요를 확인하기 전에 콘텐츠를 먼저 확정하지 않음'],
-  ['해외사례 단순 대입', '해외 BID 성과를 송현에 그대로 적용하지 않고 국내 행정·운영조건을 별도 검증함'],
+  ['해외사례 단순 대입', '해외 BID 성과를 송현·인사에 그대로 적용하지 않고 국내 행정·운영조건을 별도 검증함'],
   ['근거 없는 수익화', '서울시와의 사전 협의와 비용·책임 검토 없이 수익모델을 기정사실화하지 않음'],
-  ['SBD 사업성 과대해석', '송현 결과를 서울역–남산 SBD의 사업성 지표로 직접 확대 해석하지 않음'],
+  ['SBD 사업성 과대해석', '송현·인사 결과를 서울역–남산 SBD의 사업성 지표로 직접 확대 해석하지 않음'],
 ];
 
 const readiness = [
@@ -26,10 +26,10 @@ export default function SonghyeonPrinciples() {
     <div className="mb-[8px] flex h-[36px] items-center justify-between">
       <h1 className="font-['Inter'] text-[32px] font-bold leading-none tracking-tight text-white">운영 원칙</h1>
     </div>
-    <p className="mb-[24px] text-[16px] leading-[26px] text-[#86868B]">송현을 거시 마스터플랜이 아닌 최소 실증으로 운영하기 위한 범위와 판단 기준입니다.</p>
+    <p className="mb-[24px] text-[16px] leading-[26px] text-[#86868B]">송현·인사를 거시 마스터플랜이 아닌 최소 실증으로 운영하기 위한 범위와 판단 기준입니다.</p>
 
     <div className="mb-[12px] flex items-center justify-between">
-      <h2 className="text-[18px] font-bold tracking-tight text-white">송현에서 확인할 것</h2>
+      <h2 className="text-[18px] font-bold tracking-tight text-white">송현·인사에서 확인할 것</h2>
     </div>
     <div className="mb-[56px] grid grid-cols-2 gap-[12px]">
       {validationScope.map((item) => <div key={item.title} className="rounded-[18px] border border-[#3c3c3c] bg-[#272726] p-[22px] transition-colors hover:bg-[#292928]">

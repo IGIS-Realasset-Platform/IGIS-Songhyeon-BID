@@ -22,7 +22,7 @@ const expectedTitles = [
   '실증·평가·학습',
 ];
 
-test('송현 BID 마일스톤은 확정된 7단계 단일체계를 유지한다', () => {
+test('송현·인사 TMO 마일스톤은 확정된 7단계 단일체계를 유지한다', () => {
   assert.equal(milestoneStages.length, 7);
   assert.deepEqual(milestoneStages.map((stage) => stage.title), expectedTitles);
   assert.deepEqual(milestoneStages.map((stage) => stage.code), ['G0', 'G1', 'G2', 'G3', 'G4', 'G5', 'G6']);
@@ -39,8 +39,8 @@ test('운영파트너는 초기 비구속 인터뷰 후 실행조건 검증을 �
   assert.match(confirmation.outputs.join(' '), /MVP.*협력구조/);
 });
 
-test('모든 Gate의 최종 단계전환 결정은 송현 BID TF가 담당한다', () => {
-  assert.ok(milestoneStages.every((stage) => stage.accountable === '송현 BID TF'));
+test('모든 Gate의 최종 단계전환 결정은 송현·인사 TMO TF가 담당한다', () => {
+  assert.ok(milestoneStages.every((stage) => stage.accountable === '송현·인사 TMO TF'));
   assert.ok(milestoneStages.every((stage) => stage.gateDecision.includes('진입') || stage.gateDecision.includes('전환') || stage.gateDecision.includes('결정')));
 });
 

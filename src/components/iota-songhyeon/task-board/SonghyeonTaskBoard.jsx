@@ -154,7 +154,7 @@ export default function SonghyeonTaskBoard({ showWorkspaceHeader = true }) {
   const actor = useMemo(() => ({
     userId: user?.id,
     email: user?.email,
-    name: member?.staff_name || user?.email || '송현 BID TF',
+    name: member?.staff_name || user?.email || '송현·인사 TMO TF',
   }), [member?.staff_name, user?.email, user?.id]);
   const canCreateAndArchive = !isReadOnly && member?.staff_name === '전기영' && user?.email?.toLowerCase() === 'jk.jeon@igisam.com';
   const canViewArchived = !isReadOnly && Boolean(actor.userId && member);
@@ -496,7 +496,7 @@ export default function SonghyeonTaskBoard({ showWorkspaceHeader = true }) {
                 })}
               </tbody>
             </table>
-            <div className="box-border flex w-[800px] shrink-0 self-stretch items-center justify-start px-8 pl-20"><div className="pointer-events-none w-full select-none whitespace-nowrap font-bold leading-[0.9] tracking-tighter text-white opacity-[0.04]" style={{ fontSize: 'clamp(45px, 8.5vw, 135px)' }}>Songhyeon BID<br />Execution<br />Team</div></div>
+            <div className="box-border flex w-[800px] shrink-0 self-stretch items-center justify-start px-8 pl-20"><div className="pointer-events-none w-full select-none whitespace-nowrap font-bold leading-[0.9] tracking-tighter text-white opacity-[0.04]" style={{ fontSize: 'clamp(45px, 8.5vw, 135px)' }}>송현·인사 TMO<br />Execution<br />Team</div></div>
           </div>
         </div>
         {totalPages > 1 && <div className="flex h-[46px] w-full select-none items-center justify-center rounded-b-[24px] border-t border-[#3c3c3c]/50 bg-[#272726]"><div className="flex items-center gap-1"><button type="button" disabled={visiblePage === 1} onClick={() => setCurrentPage((page) => Math.max(page - 1, 1))} className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] border border-[#3c3c3c] text-[#86868B] hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-30">‹</button>{Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => <button type="button" key={page} onClick={() => setCurrentPage(page)} className={`h-7 w-7 cursor-pointer rounded-[6px] text-[12px] font-bold ${page === visiblePage ? 'bg-[#bdbba7] text-black shadow-sm' : 'border border-transparent text-[#86868B] hover:border-[#3c3c3c] hover:bg-white/5 hover:text-white'}`}>{page}</button>)}<button type="button" disabled={visiblePage === totalPages} onClick={() => setCurrentPage((page) => Math.min(page + 1, totalPages))} className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] border border-[#3c3c3c] text-[#86868B] hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-30">›</button></div></div>}

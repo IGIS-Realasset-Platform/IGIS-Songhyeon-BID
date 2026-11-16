@@ -25,7 +25,7 @@ test('이지스 자산 화면은 활성 멤버 전용이며 게스트 메뉴 클
   assert.match(layout, /memberOnly:\s*true/);
   assert.match(layout, /children\.filter\(\(child\)\s*=>\s*!isGuest\s*\|\|\s*!child\.memberOnly\)/);
   assert.match(layout, /<Section\s+label="이지스 주요 자산"[^>]*locked=\{isGuest\}[^>]*onLockedClick=\{\(\)\s*=>\s*setShowMemberLoginPrompt\(true\)\}/);
-  assert.match(layout, /description="이지스 주요 자산은 송현 BID 멤버 로그인 후 확인할 수 있습니다\."/);
+  assert.match(layout, /description="이지스 주요 자산은 송현·인사 TMO 멤버 로그인 후 확인할 수 있습니다\."/);
   assert.match(dashboard, /mapViews\.filter\(\(item\)\s*=>\s*!isGuest\s*\|\|\s*!item\.memberOnly\)/);
 });
 
@@ -44,7 +44,7 @@ test('업무피드 게스트는 목록만 보고 상세 URL·본문·댓글·첨
   assert.match(feed, /if\s*\(isReadOnly\)\s*\{[\s\S]{0,100}setShowMemberLoginPrompt\(true\);[\s\S]{0,50}return;[\s\S]{0,200}navigate\(`\/feed\/\$\{encodeURIComponent\(postId\)\}`/);
   assert.doesNotMatch(feed, /data-feed-row-link[^>]*disabled=\{isReadOnly\}/);
   assert.match(feed, /aria-haspopup=\{isReadOnly\s*\?\s*'dialog'\s*:\s*undefined\}/);
-  assert.match(feed, /description="업무피드의 상세 내용과 댓글은 송현 BID 멤버 로그인 후 확인할 수 있습니다\."/);
+  assert.match(feed, /description="업무피드의 상세 내용과 댓글은 송현·인사 TMO 멤버 로그인 후 확인할 수 있습니다\."/);
   assert.match(feed, /상세 내용은 멤버 로그인 후 확인할 수 있습니다\./);
   assert.match(dashboard, /to=\{isGuest\s*\?\s*'\/feed'\s*:\s*`\/feed\/\$\{encodeURIComponent\(post\.id\)\}`\}/);
 
@@ -68,5 +68,5 @@ test('Data Room 게스트는 목록만 보고 문서 상세에는 로그인 안�
   assert.match(app, /path="data"\s+element=\{<DataRoom\s*\/>\}/);
   assert.match(app, /path="data\/:documentId"[^\n]*<MemberRoute\s+guestRedirect="\/data"><DataRoom\s*\/><\/MemberRoute>/);
   assert.match(dataRoom, /if \(isReadOnly\) \{\s*setShowMemberLoginPrompt\(true\);\s*return;/);
-  assert.match(dataRoom, /description="Data Room의 문서 상세 내용은 송현 BID 멤버 로그인 후 확인할 수 있습니다\."/);
+  assert.match(dataRoom, /description="Data Room의 문서 상세 내용은 송현·인사 TMO 멤버 로그인 후 확인할 수 있습니다\."/);
 });

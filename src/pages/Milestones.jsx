@@ -50,7 +50,7 @@ function DetailSchedule() {
       <div className="border-b border-[#3c3c3c] bg-[#242423] px-5 py-4">
         <div className="flex items-center justify-between gap-5">
           <div className="flex min-w-0 items-center gap-2.5">
-            <h2 className="shrink-0 text-[17px] font-bold text-white">송현 BID 16주 통합 일정</h2>
+            <h2 className="shrink-0 text-[17px] font-bold text-white">송현·인사 TMO 16주 통합 일정</h2>
             <span className="rounded-full border border-[#555]/60 bg-white/[0.04] px-2 py-0.5 text-[10px] font-bold text-[#a1a1aa]">표준 실행안</span>
             <p className="truncate text-[12px] text-[#86868B]">TF 착수 승인일을 기준으로 단계별 실제 일정을 확정합니다.</p>
           </div>

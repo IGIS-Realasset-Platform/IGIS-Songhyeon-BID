@@ -74,7 +74,7 @@ test('Data Room 게스트는 목록만 보고 상세 클릭 시 로그인 안내
   assert.match(page, /const openDocument = \(document\) => \{\s*if \(isReadOnly\) \{\s*setShowMemberLoginPrompt\(true\);\s*return;/,
     '게스트가 목록 행을 눌렀을 때 상세 URL로 이동하지 않아야 합니다.');
   assert.match(page, /aria-haspopup=\{isReadOnly \? 'dialog' : undefined\}/);
-  assert.match(page, /<MemberLoginPrompt[\s\S]*?description="Data Room의 문서 상세 내용은 송현 BID 멤버 로그인 후 확인할 수 있습니다\."/,
+  assert.match(page, /<MemberLoginPrompt[\s\S]*?description="Data Room의 문서 상세 내용은 송현·인사 TMO 멤버 로그인 후 확인할 수 있습니다\."/,
     '무반응 대신 로그인 안내 팝업을 표시해야 합니다.');
 });
 

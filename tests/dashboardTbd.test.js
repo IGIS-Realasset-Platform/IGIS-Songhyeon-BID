@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-test('홈은 송현 BID 프로젝트의 스크롤형 홈페이지를 제공한다', async () => {
+test('홈은 송현·인사 TMO 프로젝트의 스크롤형 홈페이지를 제공한다', async () => {
   const dashboard = await readFile('src/pages/Dashboard.jsx', 'utf8');
 
   assert.match(dashboard, /data-songhyeon-home/u);
-  assert.match(dashboard, /송현을 하나의 장소가 아니라/u);
+  assert.match(dashboard, /송현·인사를 함께 운영하는/u);
   assert.match(dashboard, /프로젝트 현재 위치/u);
   assert.match(dashboard, /일하는 방식/u);
   assert.match(dashboard, /프로젝트 통합 현황/u);

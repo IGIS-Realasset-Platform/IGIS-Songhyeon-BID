@@ -435,7 +435,7 @@ export default function DataRoom() {
           exitGuestMode();
           navigate('/login');
         }}
-        description="Data Room의 문서 상세 내용은 송현 BID 멤버 로그인 후 확인할 수 있습니다."
+        description="Data Room의 문서 상세 내용은 송현·인사 TMO 멤버 로그인 후 확인할 수 있습니다."
       />
     </>
   );

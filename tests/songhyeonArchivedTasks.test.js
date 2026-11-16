@@ -25,7 +25,7 @@ test('repository는 active 기본 목록과 인증 멤버 전용 archived 목록
     '초기 active 목록 query가 archived row를 함께 읽으면 안 됩니다.');
 
   assert.match(archivedLoader, /const authenticated = await hasAuthenticatedSonghyeonSession\(client\)/);
-  assert.match(archivedLoader, /if \(!authenticated\)[\s\S]*?throw new SonghyeonTaskRepositoryError\('보관된 업무는 인증된 송현 BID 멤버만 확인할 수 있습니다\.'\)/,
+  assert.match(archivedLoader, /if \(!authenticated\)[\s\S]*?throw new SonghyeonTaskRepositoryError\('보관된 업무는 인증된 송현·인사 TMO 멤버만 확인할 수 있습니다\.'\)/,
     '게스트·무세션 호출은 archived 원장 query 전에 차단되어야 합니다.');
   assert.match(archivedLoader, /from\('songhyeon_tasks'\)[\s\S]*?\.not\('archived_at', 'is', null\)/);
   assert.match(archivedLoader, /\.order\('archived_at', \{ ascending: false \}\)/,

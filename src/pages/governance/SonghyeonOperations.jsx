@@ -2,7 +2,7 @@ const meetings = [
   { meeting: '주간 TF 실무회의', cadence: '주 1회', lead: '기획추진센터', attendees: '3개 조직 실무진', output: '진척·이슈·차주 액션·결정 필요사항' },
   { meeting: '파트너 실무협의', cadence: '필요 시', lead: '공간솔루션센터', attendees: '운영·기업·콘텐츠·지역 파트너', output: '참여조건·운영범위·원가·책임 경계' },
   { meeting: '서울시 실무협의', cadence: '주요 단계 전', lead: '기획추진센터', attendees: '서울시·공공기관·관련 TF', output: '공공가치·공간사용·행정조건·후속조치' },
-  { meeting: 'Gate 판단', cadence: '단계 종료 시', lead: '송현 BID TF', attendees: '3개 조직 책임자', output: '다음 단계 진입·보완·보류 결정과 근거' },
+  { meeting: 'Gate 판단', cadence: '단계 종료 시', lead: '송현·인사 TMO TF', attendees: '3개 조직 책임자', output: '다음 단계 진입·보완·보류 결정과 근거' },
 ];
 
 const escalation = [

@@ -93,7 +93,7 @@ export default function SonghyeonTaskWorkflowModal({ task, initialTargetStatus =
     setSaving(true);
     setError('');
     try {
-      const actor = { userId: user?.id, email: user?.email, name: member?.staff_name || user?.email || '송현 BID TF' };
+      const actor = { userId: user?.id, email: user?.email, name: member?.staff_name || user?.email || '송현·인사 TMO TF' };
       let updated;
       if (isCompletion) updated = await completeTask(task.sourceKey, { summary, evidenceUrl }, actor);
       else if (isStop) updated = await stopTask(task.sourceKey, { reason }, actor);

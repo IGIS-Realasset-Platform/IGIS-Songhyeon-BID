@@ -40,7 +40,7 @@ export default function MemberLoginPrompt({ open, onClose, onLogin, description 
         </div>
         <h2 id="member-login-prompt-title" className="mt-5 text-[21px] font-bold tracking-tight text-white">로그인이 필요합니다</h2>
         <p className="mt-3 text-[14px] leading-6 text-[#A1A1AA]">
-          {description || '상세 내용은 송현 BID 멤버 로그인 후 확인할 수 있습니다.'}
+          {description || '상세 내용은 송현·인사 TMO 멤버 로그인 후 확인할 수 있습니다.'}
         </p>
         <div className="mt-7 flex justify-end gap-2">
           <button type="button" onClick={onClose} className="h-10 cursor-pointer rounded-[10px] border border-[#454545] px-4 text-[13px] font-semibold text-[#A1A1AA] transition-colors hover:text-white">계속 둘러보기</button>

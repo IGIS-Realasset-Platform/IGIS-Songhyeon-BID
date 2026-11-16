@@ -1,5 +1,5 @@
 export const SONGHYEON_FEED_PROJECTS = [
-  { value: 'SONGHYEON_BID', label: '송현 BID' },
+  { value: 'SONGHYEON_BID', label: '송현·인사 TMO' },
 ];
 
 export const SONGHYEON_FEED_PURPOSES = ['공유', '협업', '리스크 판단', '의사결정'];

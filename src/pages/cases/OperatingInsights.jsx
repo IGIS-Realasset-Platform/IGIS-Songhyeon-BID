@@ -126,7 +126,7 @@ export default function OperatingInsights() {
         </section>
 
         <section className="mb-5 rounded-[18px] bg-[#252524] px-7 py-8">
-          <SectionHeading eyebrow="05 송현에서 먼저 정할 것" title="조직도를 만들기 전에 누구에게 어떤 변화가 필요한지 정한다." description="같은 방문객 증가도 시민·주민·상인·자산소유자·공공기관에게는 다른 결과일 수 있다. 성공조건은 이해관계자별로 구분해 확인한다." />
+          <SectionHeading eyebrow="05 송현·인사에서 먼저 정할 것" title="조직도를 만들기 전에 누구에게 어떤 변화가 필요한지 정한다." description="같은 방문객 증가도 시민·주민·상인·자산소유자·공공기관에게는 다른 결과일 수 있다. 성공조건은 이해관계자별로 구분해 확인한다." />
           <div className="mt-7"><CompactRows items={SUCCESS_CONDITIONS} /></div>
 
           <h3 className="mt-8 text-[21px] font-semibold text-white">실증은 행사 동원력이 아니라 일상 운영의 지속성을 확인한다.</h3>
@@ -170,12 +170,12 @@ export default function OperatingInsights() {
         </section>
 
         <section className="rounded-[18px] bg-[#252524] px-7 py-8">
-          <SectionHeading eyebrow="08 종합 결론" title="송현이 가져올 것은 특정 BID의 외형이 아니라 검증 가능한 운영방식이다." description="실제 문제를 해결하고 그 결과를 이용자와 파트너가 확인한 뒤, 다음 단계의 권한·재원·참여를 다시 결정하는 구조가 핵심이다." />
+          <SectionHeading eyebrow="08 종합 결론" title="송현·인사가 가져올 것은 특정 BID의 외형이 아니라 검증 가능한 운영방식이다." description="실제 문제를 해결하고 그 결과를 이용자와 파트너가 확인한 뒤, 다음 단계의 권한·재원·참여를 다시 결정하는 구조가 핵심이다." />
           <div className="mt-7 space-y-3">
             <Flow title="성과가 축적되는 흐름" items={WORKING_OPERATION_FLOW} />
             <Flow title="시간이 지나며 약화되는 흐름" items={WEAKENING_OPERATION_FLOW} danger />
           </div>
-          <h3 className="mt-8 text-[21px] font-semibold text-white">송현 의사결정 체크포인트</h3>
+          <h3 className="mt-8 text-[21px] font-semibold text-white">송현·인사 의사결정 체크포인트</h3>
           <div className="mt-4 space-y-3">
             {DECISION_CHECKPOINTS.map((item, index) => (
               <div key={item} className="flex gap-3 rounded-[14px] border border-white/8 bg-black/15 px-5 py-4">

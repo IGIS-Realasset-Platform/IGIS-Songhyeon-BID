@@ -57,7 +57,7 @@ const caseItems = [
 ];
 
 const governanceItems = [
-  { name: '송현 BID Member', path: '/governance/internal' },
+  { name: '송현·인사 TMO Member', path: '/governance/internal' },
   { name: '운영 원칙', path: '/governance/principles' },
   { name: '협의 창구', path: '/governance/interfaces' },
   { name: '회의·이슈관리', path: '/governance/operations' },
@@ -218,7 +218,7 @@ export default function Layout() {
       <SonghyeonPageViewTracker />
       <aside className={`${collapsed ? 'w-[56px]' : 'w-[275px]'} flex h-full shrink-0 flex-col overflow-hidden border-r border-[#2C2C2E] bg-transparent transition-[width] duration-300`}>
         <div className="relative h-[58px] shrink-0">
-          {!collapsed && <span className="absolute left-[20px] top-[16px] whitespace-nowrap text-[18px] font-bold tracking-tight text-white">송현 BID TF</span>}
+          {!collapsed && <span className="absolute left-[20px] top-[16px] whitespace-nowrap text-[18px] font-bold tracking-tight text-white">송현·인사 TMO</span>}
           <button
             type="button"
             onClick={() => setCollapsed(!collapsed)}
@@ -244,7 +244,7 @@ export default function Layout() {
 
           <Section label="민관협력 사례조사" items={caseItems} open={casesOpen} setOpen={setCasesOpen} collapsed={collapsed} />
           <Section label="이지스 주요 자산" items={assetItems} open={assetsOpen} setOpen={setAssetsOpen} collapsed={collapsed} locked={isGuest} onLockedClick={() => setShowMemberLoginPrompt(true)} />
-          <Section label="송현 BID 거버넌스" items={governanceItems} open={governanceOpen} setOpen={setGovernanceOpen} collapsed={collapsed} />
+          <Section label="송현·인사 TMO 거버넌스" items={governanceItems} open={governanceOpen} setOpen={setGovernanceOpen} collapsed={collapsed} />
         </nav>
 
         {isAdmin && (
@@ -346,7 +346,7 @@ export default function Layout() {
           open={showMemberLoginPrompt}
           onClose={() => setShowMemberLoginPrompt(false)}
           onLogin={leaveGuestMode}
-          description="이지스 주요 자산은 송현 BID 멤버 로그인 후 확인할 수 있습니다."
+          description="이지스 주요 자산은 송현·인사 TMO 멤버 로그인 후 확인할 수 있습니다."
         />
       </aside>
 

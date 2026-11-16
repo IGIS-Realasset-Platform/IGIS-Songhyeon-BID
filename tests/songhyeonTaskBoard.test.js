@@ -794,7 +794,7 @@ test('통합업무보드 하단은 원문을 보존한 시각적 종합실행계
     assert.ok(plan.includes(dependency), `종합실행계획 데이터 연결 누락: ${dependency}`);
   }
   for (const section of [
-    '송현 BID 종합실행계획', '현재 위치와 공동 목표', '전체 실행 흐름',
+    '송현·인사 TMO 종합실행계획', '현재 위치와 공동 목표', '전체 실행 흐름',
     '단계별 상세 실행계획', '조직별 역할 연결', '기획추진 전담 지원축',
     '단계전환 및 의사결정 기준',
   ]) assert.ok(plan.includes(section), `종합실행계획 구간 누락: ${section}`);

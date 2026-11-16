@@ -12,7 +12,7 @@ const EcosystemPreview = ({ groups }) => (
         </p>
         <div className="mt-6 border-l-4 border-[#0057b8] bg-white p-4">
           <p className="text-[10px] font-black text-slate-400">공동 중심</p>
-          <p className="mt-1 text-sm font-black text-slate-950">송현 BID 1차 실증 관문</p>
+          <p className="mt-1 text-sm font-black text-slate-950">송현·인사 TMO 1차 실증 관문</p>
         </div>
       </header>
 

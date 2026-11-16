@@ -25,7 +25,7 @@ const requireSupabase = () => {
 };
 
 const assertActor = (actor) => {
-  if (!actor?.userId) throw new SonghyeonTaskFeedRepositoryError('인증된 송현 BID 멤버만 업무 피드를 변경할 수 있습니다.');
+  if (!actor?.userId) throw new SonghyeonTaskFeedRepositoryError('인증된 송현·인사 TMO 멤버만 업무 피드를 변경할 수 있습니다.');
 };
 
 const text = (value) => String(value || '').trim();
@@ -40,7 +40,7 @@ const mutationErrorMessage = (message, error) => {
     return '연결한 통합업무가 변경되었습니다. 연결 업무를 다시 선택한 뒤 저장해 주세요.';
   }
   if (code === '42501' || /SONGHYEON_MEMBERSHIP_REQUIRED|AUTH_REQUIRED/i.test(diagnostic)) {
-    return '송현 BID 멤버 로그인 상태를 확인한 뒤 다시 시도해 주세요.';
+    return '송현·인사 TMO 멤버 로그인 상태를 확인한 뒤 다시 시도해 주세요.';
   }
   if (/fetch failed|failed to fetch|network/i.test(diagnostic)) {
     return '네트워크 연결을 확인한 뒤 다시 시도해 주세요.';

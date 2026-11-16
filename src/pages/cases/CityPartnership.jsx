@@ -44,7 +44,7 @@ const summaryFindings = [
   ['01', '참여와 제도 기반의 동시 설계', '민간의 참여의사와 공동편익을 확인하는 동시에, 공공의 운영협약·공간사용 권한·초기 지원을 함께 설계해야 한다.'],
   ['02', '결정·협의·실행의 역할 구분', '위원회가 방향을 결정하고, 권역별 협의체가 현안을 발굴하며, 상설 TMO가 데이터·민원·현장사업을 실행하는 구조를 검토한다.'],
   ['03', '작은 실행에서 단계적 제도화로', '초기 공동사업으로 관리의 효능감을 증명하고, 참여와 재원을 확대해 성과가 확인된 범위부터 제도화한다.'],
-  ['04', '운영성과와 지속가능성의 검증', '방문객과 행사 수뿐 아니라 참여율·체감도·신뢰도·자체재원·조직 지속성을 함께 측정해 송현에 맞는 모델인지 검증한다.'],
+  ['04', '운영성과와 지속가능성의 검증', '방문객과 행사 수뿐 아니라 참여율·체감도·신뢰도·자체재원·조직 지속성을 함께 측정해 송현·인사에 맞는 모델인지 검증한다.'],
 ];
 
 const stages = [
@@ -261,7 +261,7 @@ function ThoughtsSection() {
   return (
     <section data-thoughts-verbatim className="relative mb-[144px] overflow-hidden rounded-[30px] border border-[#49789E]/70 bg-[#202A36] px-10 py-12 shadow-[0_24px_80px_rgba(0,0,0,0.24)]">
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[4px] bg-[#78B8E8]" />
-      <p className="text-[13px] font-bold text-[#8FC7FF]">송현 적용을 위한 TF 검토 메모</p>
+      <p className="text-[13px] font-bold text-[#8FC7FF]">송현·인사 적용을 위한 TF 검토 메모</p>
       <h2 className="mt-3 text-[36px] font-semibold text-white">생각해볼것</h2>
       <div className="mt-10 rounded-[22px] border border-white/10 bg-black/15 px-7 py-8">
         {items.map((item, index) => (
@@ -350,8 +350,8 @@ export default function CityPartnership() {
       <section data-editorial-summary className="relative mb-[112px] overflow-hidden rounded-[30px] border border-[#49789E]/70 bg-[#202A36] px-10 py-12 shadow-[0_24px_80px_rgba(0,0,0,0.24)]">
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[4px] bg-[#78B8E8]" />
         <p className="text-[14px] font-bold tracking-[0.08em] text-[#8FC7FF]">CONCLUSION</p>
-        <h2 className="mt-5 text-[42px] font-semibold leading-[1.2] tracking-[-0.025em] text-white">송현 적용을 위한 핵심 검토사항</h2>
-        <p className="mt-7 text-[18px] leading-[1.85] text-[#B7B7BC]">국내외 사례와 성수동 운영모델을 바탕으로, 송현에서 직접 검증해야 할 네 가지 조건을 정리했다.</p>
+        <h2 className="mt-5 text-[42px] font-semibold leading-[1.2] tracking-[-0.025em] text-white">송현·인사 적용을 위한 핵심 검토사항</h2>
+        <p className="mt-7 text-[18px] leading-[1.85] text-[#B7B7BC]">국내외 사례와 성수동 운영모델을 바탕으로, 송현·인사에서 직접 검증해야 할 네 가지 조건을 정리했다.</p>
         <div className="mt-14 space-y-12 rounded-[22px] border border-white/10 bg-black/15 px-7 py-8">
           {summaryFindings.map(([number, title, body]) => (
             <article key={number} className="grid grid-cols-[56px_minmax(0,1fr)] gap-6">

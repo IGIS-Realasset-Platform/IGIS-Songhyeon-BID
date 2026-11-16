@@ -43,7 +43,7 @@ export default function KTwin() {
         <div>
           <h1 className="text-4xl font-extrabold text-gray-900 mb-3">더케이트윈타워</h1>
           <p className="text-[14px] text-gray-500 max-w-3xl leading-relaxed">
-            IGIS 보유 핵심 프라임 오피스 자산. 송현 BID 및 THE QUAD(트윈트리 연계) 밸류애드 전략 실행을 위한 기준 데이터 및 운영 스펙.
+            IGIS 보유 핵심 프라임 오피스 자산. 송현·인사 TMO 및 THE QUAD(트윈트리 연계) 밸류애드 전략 실행을 위한 기준 데이터 및 운영 스펙.
           </p>
         </div>
       </div>

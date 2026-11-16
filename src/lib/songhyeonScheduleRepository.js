@@ -8,7 +8,7 @@ const requireClient = () => {
   return songhyeonSupabase;
 };
 const assertActor = (actor) => {
-  if (!actor?.userId) throw new Error('인증된 송현 BID 멤버만 일정을 변경할 수 있습니다.');
+  if (!actor?.userId) throw new Error('인증된 송현·인사 TMO 멤버만 일정을 변경할 수 있습니다.');
 };
 const run = async (promise, message) => {
   const { data, error } = await promise;

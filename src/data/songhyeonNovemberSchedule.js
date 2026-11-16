@@ -11,13 +11,13 @@ const historyStage = {
   code: 'G0', title: '조사·현장확인 및 추진이력', shortTitle: '조사·추진이력',
   objective: '8월부터 진행한 사례·권역·자산 조사와 현장방문, 문제정의 결과',
   weeks: Array.from({ length: 16 }, (_, index) => index),
-  responsible: ['TF 공동'], accountable: '송현 BID TF', items: [],
+  responsible: ['TF 공동'], accountable: '송현·인사 TMO TF', items: [],
 };
 export const milestoneStages = [historyStage, ...novemberPlan.stages.map((stage, index) => ({
   ...stage, weeks: stage.weeks.map(week => week + 12),
   code: `G${index + 1}`, shortTitle: stage.title, objective: stage.decision,
   responsible: index === 0 ? ['TF 리드', '공간솔루션센터', '기획추진센터'] : ['TF 리드', '기획추진센터'],
-  accountable: '송현 BID TF',
+  accountable: '송현·인사 TMO TF',
 }))];
 export const responsibilityMatrix = [{
   id: 'history', stage: 'G0', category: '조사·추진이력', task: '기존 조사·현장방문·문제정의 결과 취합',

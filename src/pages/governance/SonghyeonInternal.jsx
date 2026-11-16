@@ -26,7 +26,7 @@ const GROUP_META = {
   공간솔루션센터: {
     affiliation: 'SSC',
     responsibilities: [
-      ['서비스 오너', '송현 공간·서비스 방향, 이용자 경험 및 운영모델을 통합 설계함'],
+      ['서비스 오너', '송현·인사 공간·서비스 방향, 이용자 경험 및 운영모델을 통합 설계함'],
       ['파트너 협의', '기업 파트너 단일 협의창구로서 참여조건·원가·운영요건과 실행 가능성을 조율함'],
       ['현장 실행', '서비스 가설을 현장 실행안으로 전환하고 운영 준비·이용자 동선·실증 운영을 관리함'],
       ['성과관리', '운영기록과 이용자 반응을 수집하고 성과지표·개선과제·후속 실행안을 관리함'],
@@ -35,7 +35,7 @@ const GROUP_META = {
   기업마케팅: {
     affiliation: 'EMC',
     responsibilities: [
-      ['기업 발굴', '기업 네트워크를 활용해 송현 서비스와 연계 가능한 기업·브랜드 후보군을 발굴함'],
+      ['기업 발굴', '기업 네트워크를 활용해 송현·인사 서비스와 연계 가능한 기업·브랜드 후보군을 발굴함'],
       ['최초 접점', '참여 가능성·관심영역·의사결정 구조를 확인하고 초기 커뮤니케이션을 지원함'],
       ['관계 인계', '기업 관계정보와 미팅 결과를 구조화해 공간솔루션센터에 정확히 인계함'],
       ['협의 지원', '인계 이후 주요 기업 관계를 지원하고 파트너 협의의 연속성을 유지함'],
@@ -120,13 +120,13 @@ export default function SonghyeonInternal() {
 
   return <div className="mx-auto flex min-w-0 w-full max-w-[1112px] flex-1 flex-col pb-[100px] pt-[28px] text-[#E5E5E5]" onMouseMove={(event) => setMousePos({ x: event.clientX, y: event.clientY })}>
     <div className="mb-[8px] flex h-[36px] items-center justify-between">
-      <h1 className="font-['Inter'] text-[32px] font-bold leading-none tracking-tight text-white">송현 BID Member</h1>
+      <h1 className="font-['Inter'] text-[32px] font-bold leading-none tracking-tight text-white">송현·인사 TMO Member</h1>
       <div className="relative">
         <div className="pointer-events-none absolute inset-y-0 left-[14px] flex items-center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#86868B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
-        <input aria-label="송현 BID Member 검색" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="이름, 직무, 활동 등 자유롭게 검색하세요" className="w-[280px] rounded-[12px] border border-[#545451] bg-[#272726] py-[8px] pl-[36px] pr-[16px] text-[13px] text-white transition-colors hover:border-[#666] focus:border-[#2997ff] focus:outline-none" />
+        <input aria-label="송현·인사 TMO Member 검색" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="이름, 직무, 활동 등 자유롭게 검색하세요" className="w-[280px] rounded-[12px] border border-[#545451] bg-[#272726] py-[8px] pl-[36px] pr-[16px] text-[13px] text-white transition-colors hover:border-[#666] focus:border-[#2997ff] focus:outline-none" />
       </div>
     </div>
-    <p className="mb-[24px] text-[16px] leading-[26px] text-[#86868B]">송현 BID TF의 의사결정·서비스 설계·관계지원·현장실행 인력 명단입니다.</p>
+    <p className="mb-[24px] text-[16px] leading-[26px] text-[#86868B]">송현·인사 TMO TF의 의사결정·서비스 설계·관계지원·현장실행 인력 명단입니다.</p>
 
     <div className="mb-[12px] flex items-center justify-between">
       <h2 className="text-[18px] font-bold tracking-tight text-white">조직도 요약표</h2>

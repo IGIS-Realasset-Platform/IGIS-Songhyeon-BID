@@ -26,7 +26,7 @@ const PAGE_LABELS = {
   '/milestones': '마일스톤 및 R&R',
   '/hypotheses': '서비스·운영 가설',
   '/data': 'Data Room',
-  '/governance/internal': '송현 BID Member',
+  '/governance/internal': '송현·인사 TMO Member',
   '/governance/principles': '운영 원칙',
   '/governance/interfaces': '협의 창구',
   '/governance/operations': '회의·이슈관리',
@@ -155,7 +155,7 @@ export default function SonghyeonAnalytics() {
     <WorkspacePageFrame>
       <WorkspacePageHeader
         title="이용 현황"
-        description={isMemberView ? '로그인한 송현 BID TF 인원의 이용 흐름을 선택한 기간 기준으로 확인합니다.' : '게스트는 익명 브라우저, 로그인 TF 회원은 계정 프로필 기준으로 사이트 이용 흐름을 집계합니다.'}
+        description={isMemberView ? '로그인한 송현·인사 TMO TF 인원의 이용 흐름을 선택한 기간 기준으로 확인합니다.' : '게스트는 익명 브라우저, 로그인 TF 회원은 계정 프로필 기준으로 사이트 이용 흐름을 집계합니다.'}
         descriptionClassName="!text-[16px]"
         actions={(
           <div className="flex items-center gap-2">

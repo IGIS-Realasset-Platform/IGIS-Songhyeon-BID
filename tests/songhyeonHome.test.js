@@ -10,7 +10,7 @@ const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'u
 test('홈은 프로젝트 서사부터 최근 기록까지 이어지는 스크롤형 랜딩이다', () => {
   const source = read('src/pages/Dashboard.jsx');
   assert.match(source, /data-songhyeon-home/);
-  assert.match(source, /송현 BID 프로젝트/);
+  assert.match(source, /송현·인사 TMO 프로젝트/);
   assert.match(source, /프로젝트 현재 위치/);
   assert.match(source, /일하는 방식/);
   assert.match(source, /프로젝트 통합 현황/);
@@ -31,7 +31,7 @@ test('홈 문구는 프로젝트의 현황과 다음 판단을 방문자 관점�
     '계획과 실행, 장소의 근거를 하나의 흐름으로 연결합니다.',
     '현재 단계와 Gate별 상세 일정, 실행주관, 연결된 업무를 확인하고 다음 의사결정 시점을 파악할 수 있습니다.',
     '누가 무엇을 언제까지 수행하는지, 현재 상태와 필요한 결정을 하나의 업무 원장에서 확인합니다.',
-    '8개의 관점으로 송현의 실행 조건을 확인합니다.',
+    '8개의 관점으로 송현·인사의 실행 조건을 확인합니다.',
     '최근의 기록에서 다음 결정을 확인합니다.',
   ]) assert.ok(source.includes(phrase), `홈에 확정 문구가 필요합니다: ${phrase}`);
 
@@ -44,16 +44,16 @@ test('홈 문구는 프로젝트의 현황과 다음 판단을 방문자 관점�
   assert.doesNotMatch(source, /분리해 보여줍니다|같은 숫자로 포장하지 않습니다|홈은 결과를 복제하지 않습니다|핵심 콘텐츠를 바로 소개합니다/);
 });
 
-test('홈 첫 화면은 송현 BID의 정의와 이지스가 추진하는 이유를 먼저 설명한다', () => {
+test('홈 첫 화면은 송현·인사 TMO의 정의와 이지스가 추진하는 이유를 먼저 설명한다', () => {
   const source = read('src/pages/Dashboard.jsx');
   const continuousCopy = source.replace(/<br \/>\s*/g, ' ');
 
   assert.match(source, /프로젝트 정의/);
   assert.match(source, /이지스가 추진하는 이유/);
-  assert.match(continuousCopy, /열린송현녹지광장과 주변의 자산·상권·기관을 하나의 운영 체계로 연결/);
-  assert.match(continuousCopy, /송현 일대 자산의 운영 경험과 데이터를 바탕으로/);
+  assert.match(continuousCopy, /송현·인사 권역의 자산·상권·문화기관을 하나의 운영 체계로 연결/);
+  assert.match(continuousCopy, /송현·인사 일대 자산의 운영 경험과 데이터를 바탕으로/);
   assert.match(continuousCopy, /민관 협력의 실행 구조를 만들기 위해 이 프로젝트를 추진합니다/);
-  assert.match(source, /자산·상권·기관을<br \/>\s*하나의 운영 체계/);
+  assert.match(source, /자산·상권·문화기관을<br \/>\s*하나의 운영 체계/);
   assert.match(source, /도심 운영모델을<br \/>\s*설계·검증/);
   assert.match(source, /개별 자산을 넘어<br \/>\s*지역 전체/);
   assert.match(source, /실행 구조를 만들기 위해<br \/>\s*이 프로젝트/);

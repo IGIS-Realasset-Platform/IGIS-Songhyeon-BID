@@ -31,7 +31,7 @@ export function createInitialSonghyeonTasks() {
       parentSourceKey: item.parentSourceKey,
       displayId: `BID-${String(index + 1).padStart(3, '0')}`,
       projectCode: 'SONGHYEON_BID',
-      projectName: '송현 BID',
+      projectName: '송현·인사 TMO',
       categoryMain: categoryForSonghyeonTask(item.sourceKey, item.categoryMain),
       sectorDetail: item.stage,
       taskName: item.displayName,
