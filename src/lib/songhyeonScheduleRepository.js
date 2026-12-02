@@ -1,6 +1,6 @@
 import { songhyeonSupabase } from './songhyeonSupabase';
 import { loadTasks } from './songhyeonTaskRepository';
-import { milestoneWeeks } from '../data/songhyeonMilestones';
+import { milestoneWeeks } from '../data/songhyeonNovemberSchedule';
 import { hasAuthenticatedSonghyeonSession } from './songhyeonReadSession.js';
 
 const requireClient = () => {

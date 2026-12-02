@@ -1,35 +1,39 @@
 import { ArrowDown, ArrowRight, Check, CircleDot, Route, Users } from 'lucide-react';
+import { organizationRoles } from '../../../data/songhyeonTfData';
 import {
-  decisionBoundaries,
-  organizationRoles,
-  projectContext,
-  stageZeroExitCriteria,
-  stages,
-  workPlanPhases,
-} from '../../../data/songhyeonTfData';
+  currentExecutionContext as projectContext,
+  currentExecutionStages as stages,
+  currentWorkPlanPhases as workPlanPhases,
+  currentDecisionBoundaries as decisionBoundaries,
+} from '../../../data/songhyeonCurrentPlan';
+
+const stageZeroExitCriteria = [
+  '초기 공공 예산·공간·후원을 사업 성립의 전제에서 제외합니다.',
+  '확보 가능한 거점·상점·파트너와 미확인 사용조건을 구분합니다.',
+  '사전 공동기획의 과업·산출물·기간·기획비를 별도 검토합니다.',
+  '마스터플랜 내부결재 이후에 PoC 실행계획을 구체화합니다.',
+];
 
 const sharedPhases = workPlanPhases.filter((phase) => phase.track !== '기획추진 전담');
-const planningTrack = workPlanPhases.find((phase) => phase.track === '기획추진 전담');
+const planningTrack = {
+  id: 'SUPPORT', stage: '후속 지원', title: '민간 실행조건·후속 공공협력', owner: '기획추진센터',
+  objective: '자산 사용조건과 사전 기획비를 확인하고, 민간 운영성과가 확보된 뒤 필요한 공공협력을 검토합니다.',
+  tasks: ['거점 사용·계약·필수 인허가 확인', '사전 기획비와 PoC 실행비 구분', '지역 편익·민간 한계 확인 후 공공협력 검토'],
+  gate: '민간 실행을 우선하며 공공 공동 추진을 선행조건으로 두지 않음',
+};
 const currentStage = stages.find((stage) => stage.id === projectContext.currentStage.id);
 const nextStage = stages.find((stage) => stage.id === projectContext.currentStage.id + 1);
 const summaryPanelLayout = 'row-span-5 grid grid-rows-subgrid gap-y-3 p-6';
 
-const stageQuestions = {
-  'WP-00': '무엇이 사실이며, 다음 판단에 필요한 어떤 근거가 아직 비어 있는가?',
-  'WP-01': '현장에서 반복되는 문제와 수요를 어떤 기회영역으로 정의할 것인가?',
-  'WP-02': '누구에게 어떤 장소경험을 제공하고, 현장에서 무엇을 검증할 것인가?',
-  'WP-03': '가설이 실제 공간·원가·운영·참여 조건 안에서 지속될 수 있는가?',
-  'WP-04A': '누가, 언제, 어떤 자원으로 실행하며 무엇을 성공으로 판단할 것인가?',
-  'WP-05': '실증에서 무엇을 유지·보완·중단하고, 다음 적용에 무엇을 남길 것인가?',
-};
+const stageQuestions = Object.fromEntries(workPlanPhases.map(phase => [phase.id, phase.question]));
 
 const roleStageMatrix = [
-  ['근거기반 구축', '공동', '지원', '공동', '공동'],
-  ['현장기회 정의', '주도', '공동', '조정', '지원'],
-  ['플레이스메이킹 가설', '주도', '공동', '조정', '검토'],
-  ['서비스·운영 실행성', '주도', '공동', '검토', '공동'],
-  ['에리어매니지먼트 환경', '공동', '공동', '공동', '검토'],
-  ['실증 준비·정합화', '공동', '지원', '공동', '공동'],
+  ['민간 추진방향 정리', '공동', '지원', '공동', '공동'],
+  ['공동기획 과업 협의', '주도', '공동', '조정', '지원'],
+  ['마스터플랜 공동기획', '주도', '공동', '조정', '검토'],
+  ['성과측정계획 수립', '주도', '공동', '검토', '공동'],
+  ['마스터플랜 내부결재', '공동', '공동', '공동', '검토'],
+  ['PoC 계획·별도 결재', '공동', '지원', '공동', '공동'],
   ['실증·학습', '공동', '공동', '종합', '공동'],
 ];
 
@@ -66,7 +70,7 @@ export default function SonghyeonIntegratedExecutionPlan() {
       </div>
 
       <section className="mb-[44px]">
-        <SectionHeading title="현재 위치와 공동 목표" description="현재의 근거 구축이 궁극적인 장소·운영환경과 어떻게 연결되는지 먼저 확인합니다." />
+        <SectionHeading title="현재 위치와 공동 목표" description="11/29 내부 보고 피드백 반영 · 민간 운영기반 선행, 공공협력 후속 검토" />
         <div data-current-goal-row className="grid grid-cols-[0.65fr_0.65fr_1fr] grid-rows-[auto_auto_auto_auto_auto] items-stretch overflow-hidden rounded-[18px] border border-[#3c3c3c] bg-[#272726]">
           <div data-current-stage className={`${summaryPanelLayout} bg-[#202a36]`}>
             <div data-summary-label className="flex items-center gap-2 text-[#2997FF]"><CircleDot size={16} /><span className="text-[12px] font-bold">현재</span></div>
@@ -93,10 +97,10 @@ export default function SonghyeonIntegratedExecutionPlan() {
       </section>
 
       <section className="mb-[44px]" data-execution-flow>
-        <SectionHeading title="전체 실행 흐름" description="근거에서 시작해 현장기회·가설·운영환경을 거쳐 실증과 학습으로 이어지는 7단계입니다." />
+        <SectionHeading title="전체 실행 흐름" description="조사·보고 이력을 보존하고, 마스터플랜 내부결재 이후 PoC 실행계획으로 넘어갑니다." />
         <div className="grid grid-cols-7 overflow-hidden rounded-[18px] border border-[#3c3c3c] bg-[#272726]">
           {stages.map((stage, index) => (
-            <article key={stage.id} className={`relative min-h-[190px] p-4 ${index < stages.length - 1 ? 'border-r border-[#3c3c3c]' : ''} ${stage.status === '현재' ? 'bg-[#202a36]' : ''}`}>
+            <article key={stage.id} className={`relative min-h-[300px] p-4 ${index < stages.length - 1 ? 'border-r border-[#3c3c3c]' : ''} ${stage.status === '현재' ? 'bg-[#202a36]' : ''}`}>
               <div className="flex items-start justify-between">
                 <span className={`font-mono text-[11px] font-bold ${stage.status === '현재' ? 'text-[#67b7ff]' : 'text-[#686868]'}`}>0{stage.id + 1}</span>
                 {stage.status === '현재' && <span className="rounded-[6px] border border-[#2997FF]/35 bg-[#2997FF]/10 px-2 py-0.5 text-[10px] font-bold text-[#67b7ff]">현재</span>}
@@ -181,7 +185,7 @@ export default function SonghyeonIntegratedExecutionPlan() {
       </section>
 
       <section className="mb-[44px]">
-        <SectionHeading title="기획추진 전담 지원축" description="공동 실행과 병렬로 움직이며, 장소·운영 실증에 필요한 BID·서울시·대외조건을 정합화합니다." />
+        <SectionHeading title="기획추진 전담 지원축" description="민간 실행조건을 우선 확인하고, 공공협력은 성과 확보 후 필요한 범위에 한해 검토합니다." />
         <div className="grid grid-cols-[230px_1fr_300px] overflow-hidden rounded-[16px] border border-[#3c3c3c] bg-[#272726]">
           <div className="bg-[#202a36] p-5">
             <p className="font-mono text-[11px] font-bold text-[#86868B]">{planningTrack.id} · {planningTrack.stage}</p>
@@ -221,8 +225,8 @@ export default function SonghyeonIntegratedExecutionPlan() {
           <div className="overflow-hidden rounded-[16px] border border-[#2997FF]/30 bg-[#202a36]">
             <div className="border-b border-[#2997FF]/25 p-4">
               <p className="text-[11px] font-bold text-[#67b7ff]">현재 GATE</p>
-              <h3 className="mt-2 text-[17px] font-bold">0단계 종료 판단</h3>
-              <p className="mt-2 text-[12px] leading-5 text-[#a9c8e5]">아래 네 조건을 모두 확인한 뒤 1단계 현장기회 정의로 이동합니다.</p>
+              <h3 className="mt-2 text-[17px] font-bold">민간 주도 전환 확인</h3>
+              <p className="mt-2 text-[12px] leading-5 text-[#a9c8e5]">아래 조건을 확인하고 공동기획 과업·기획비 협의로 이동합니다.</p>
             </div>
             <div className="p-4">
               {stageZeroExitCriteria.map((criterion, index) => (

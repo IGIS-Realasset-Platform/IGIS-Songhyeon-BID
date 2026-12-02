@@ -7,15 +7,15 @@ test('shared meetings are grouped by topic with planned and uncertain dates kept
   const result = buildNovemberSchedule({ tasks, rows: [], links: [] });
   const events = result.items.filter(item => item.isMeeting);
   assert.equal(events.length, 18);
-  assert.equal(events.filter(item => item.status === 'completed').length, 11);
+  assert.equal(events.filter(item => item.status === 'completed').length, 13);
   const upcoming = events.find(item => item.sourceKey === 'MEETING-20261105-urbanplay');
-  assert.equal(upcoming.status, 'planned');
+  assert.equal(upcoming.status, 'completed');
   assert.equal(upcoming.startDate, '2026-11-05');
-  assert.equal(upcoming.parentSourceKey, 'NOV26-conditions');
+  assert.equal(upcoming.parentSourceKey, 'NOV26-HISTORY-partner');
   assert.ok(result.links.some(link => link.scheduleSourceKey === upcoming.sourceKey && link.taskSourceKey === tasks[0].sourceKey));
   assert.equal(tasks[0].status, '진행중');
   const undated = events.filter(item => item.status === 'planned' && !item.startDate);
-  assert.equal(undated.length, 6);
+  assert.equal(undated.length, 5);
   for (const item of undated) {
     assert.equal(item.endDate, '');
     assert.equal(item.startIndex, undefined);
@@ -31,14 +31,15 @@ test('shared meetings are grouped by topic with planned and uncertain dates kept
   assert.equal(events.find(item => item.sourceKey === 'MEETING-20260728-field').startDate, '2026-07-28');
 });
 
-test('August to November uses the original 430px label and 48px period layout', () => {
-  assert.equal(milestoneWeeks.length, 16);
-  assert.equal(430 + milestoneWeeks.length * SCHEDULE_PERIOD_WIDTH, 1198);
+test('August to December retains the original 430px label and 48px period layout', () => {
+  assert.equal(milestoneWeeks.length, 20);
+  assert.equal(430 + milestoneWeeks.length * SCHEDULE_PERIOD_WIDTH, 1390);
   assert.equal(milestoneWeeks[0].startDate, '2026-08-01');
-  assert.equal(milestoneWeeks.at(-1).endDate, '2026-11-30');
+  assert.equal(milestoneWeeks.at(-1).endDate, '2026-12-31');
   assert.equal(getSonghyeonTodayMarker(new Date('2026-11-01T16:00:00Z')).isoDate, '2026-11-02');
   assert.equal(getSonghyeonTodayMarker(new Date('2026-11-01T16:00:00Z')).periodIndex, 12);
-  assert.equal(getSonghyeonTodayMarker(new Date('2026-12-01T00:00:00Z')), null);
+  assert.equal(getSonghyeonTodayMarker(new Date('2026-12-01T00:00:00Z')).periodIndex, 16);
+  assert.equal(getSonghyeonTodayMarker(new Date('2027-01-01T00:00:00Z')), null);
 });
 
 test('every completed, in-progress and cancelled board task is included once with its original name', () => {
@@ -59,11 +60,12 @@ test('every completed, in-progress and cancelled board task is included once wit
     assert.equal(taskRows.find(item => item.sourceKey === task.sourceKey).displayName, task.taskName);
     assert.ok(result.links.some(link => link.scheduleSourceKey === task.sourceKey && link.taskSourceKey === task.sourceKey));
   }
-  assert.equal(taskRows.some(item => item.sourceKey === 'G6-WS01-T01'), false);
+  assert.equal(taskRows.some(item => item.sourceKey === 'G6-WS01-T01'), true);
+  assert.equal(taskRows.find(item => item.sourceKey === 'G6-WS01-T01').startDate, '');
   assert.equal(JSON.stringify(workspace), before);
   const active = taskRows.find(item => item.sourceKey === 'G1-WS03-T03');
   assert.equal(active.startDate, '2026-10-06');
-  assert.equal(active.endDate, '2026-11-14');
+  assert.equal(active.endDate, '2026-12-07');
   assert.match(active.categoryMain, /착수 처리일/);
   assert.equal(new Set(result.items.map(item => item.sourceKey)).size, result.items.length);
   for (const row of taskRows) assert.ok(result.items.some(item => item.sourceKey === row.parentSourceKey));
@@ -89,13 +91,13 @@ test('existing explicit links and original row IDs are preserved for management'
   const key = 'G1-WS03-T03';
   const result = buildNovemberSchedule({
     tasks: [{ sourceKey: key, taskName: '현재 제목', status: '진행중' }],
-    rows: [{ id: 'db-row', sourceKey: key, startDate: '2026-11-04', endDate: '2026-11-18', updatedAt: '2026-11-02T10:00:00Z' }],
+    rows: [{ id: 'db-row', sourceKey: key, startDate: '2026-12-04', endDate: '2026-12-18', updatedAt: '2026-12-02T10:00:00Z' }],
     links: [{ id: 'db-link', scheduleSourceKey: key, taskSourceKey: key }],
   });
   assert.equal(result.links.length, 1);
   const row = result.items.find(item => item.sourceKey === key);
   assert.equal(row.id, 'db-row');
   assert.equal(row.planningOnly, false);
-  assert.equal(row.startDate, '2026-11-04');
-  assert.equal(row.endDate, '2026-11-18');
+  assert.equal(row.startDate, '2026-12-04');
+  assert.equal(row.endDate, '2026-12-18');
 });

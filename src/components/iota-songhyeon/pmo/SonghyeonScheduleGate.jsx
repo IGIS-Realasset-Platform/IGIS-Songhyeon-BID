@@ -79,14 +79,14 @@ export default function SonghyeonScheduleGate() {
                         ))}
                     </div>
                 )}
-                actions={<div className="text-right"><p className="text-[12px] font-bold text-[#bdbba7]">8–11월 추진이력 · 전략안 내부 검토</p><p className="mt-1 text-[10px] text-[#86868B]">기존 업무기록 + 11월 검토안 · 보고일 미정</p></div>}
+                actions={<div className="text-right"><p className="text-[12px] font-bold text-[#bdbba7]">8–12월 추진이력 · 민간 주도 TMO</p><p className="mt-1 text-[10px] text-[#86868B]">11/29 보고 완료 · 마스터플랜 내부결재 선행</p></div>}
             />
 
             {timelineView === 'detail' ? <SonghyeonDetailedSchedule /> : (
                 <div className="timeline-scrollbar w-full overflow-x-auto pb-1">
-                    <div className="relative w-[1200px] overflow-hidden rounded-[32px] border border-[#3c3c3c] bg-[#272726]">
+                    <div style={{ width: 432 + COLUMNS.length * 48 }} className="relative overflow-hidden rounded-[32px] border border-[#3c3c3c] bg-[#272726]">
                         <div className="w-full rounded-[32px] select-text">
-                            <table className="pointer-events-auto w-[1198px] min-w-[1198px] max-w-[1198px] table-fixed text-left">
+                            <table style={{ width: 430 + COLUMNS.length * 48 }} className="pointer-events-auto table-fixed text-left">
                                 <thead><tr className="h-12 border-b border-[#3c3c3c] bg-transparent text-[13px] font-bold text-[#86868B]">
                                     <th className="w-[80px] min-w-[80px] max-w-[80px] rounded-tl-[31px] bg-[#272726] pl-[10px] pr-1 text-center">구분</th>
                                     <th className="w-[190px] min-w-[190px] max-w-[190px] bg-[#272726] pl-3">세부업무</th>

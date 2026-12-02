@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSonghyeonAuth } from '../../../context/SonghyeonAuthContext';
 import { createTask, loadTaskEditorOptions, updateTask } from '../../../lib/songhyeonTaskRepository';
-import { SONGHYEON_GATE_STAGES } from '../../../data/songhyeonGateStages.js';
+import { SONGHYEON_TASK_GATE_OPTIONS as SONGHYEON_GATE_STAGES } from '../../../data/songhyeonGateStages.js';
 import { normalizeSonghyeonAssignee } from '../../../lib/songhyeonTaskFields.js';
 import { SONGHYEON_TASK_IMPORTANCE_LEVELS } from '../../../data/songhyeonTaskImportance.js';
 import SonghyeonTaskWorkflowModal from './SonghyeonTaskWorkflowModal.jsx';
@@ -11,7 +11,7 @@ const importanceLevels = SONGHYEON_TASK_IMPORTANCE_LEVELS;
 
 const initialForm = {
   projectCode: 'SONGHYEON_BID', projectName: '송현·인사 TMO', categoryMain: '', taskName: '',
-  taskPurpose: '', sourceText: '', deliverables: '', gateStage: 'G0 기준선', stage: 'G0 기준선',
+  taskPurpose: '', sourceText: '', deliverables: '', gateStage: 'G0 사전 리서치', stage: 'G0 사전 리서치',
   leadDept: '', coopDepts: [], assignee: '', externalParty: '', supportNeeded: '', isBlocker: false,
   needsDecision: false, dueDate: '', status: '미착수', importanceLevel: '낮음',
   nextAction: '', meetingAgenda: false, agendaReason: '',

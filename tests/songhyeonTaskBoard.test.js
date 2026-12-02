@@ -37,7 +37,7 @@ test('기존 마일스톤 Task 75개와 구축 Task 1개를 sourceKey 손실 없
 test('통합업무보드는 지정된 G0~G6 상세 단계명을 사용하고 기존 저장값도 새 이름으로 복원한다', async () => {
   const { normalizeSonghyeonGateStage, SONGHYEON_GATE_STAGES } = await import('../src/data/songhyeonGateStages.js');
   assert.deepEqual(SONGHYEON_GATE_STAGES, [
-    'G0 기준선',
+    'G0 사전 리서치',
     'G1 기회·인터뷰',
     'G2 서비스 가설',
     'G3 실행조건',
@@ -45,7 +45,7 @@ test('통합업무보드는 지정된 G0~G6 상세 단계명을 사용하고 기
     'G5 실행준비',
     'G6 실증·학습',
   ]);
-  assert.equal(normalizeSonghyeonGateStage('', 'G0-WS01-T01'), 'G0 기준선');
+  assert.equal(normalizeSonghyeonGateStage('', 'G0-WS01-T01'), 'G0 사전 리서치');
   assert.equal(normalizeSonghyeonGateStage('G1 현장기회 정의', 'G1-WS01-T01'), 'G1 기회·인터뷰');
   assert.equal(normalizeSonghyeonGateStage(null, 'G6-WS03-T02'), 'G6 실증·학습');
 });

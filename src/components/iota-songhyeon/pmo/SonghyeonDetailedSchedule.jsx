@@ -10,7 +10,7 @@ import SonghyeonTaskDetailDrawer from '../task-board/SonghyeonTaskDetailDrawer';
 // Adapted from the exact vendored IOTA PmoDetailedSchedule render contract.
 
 const SCHEDULE_LABEL_COLUMN_WIDTH = 430;
-const SCHEDULE_TABLE_WIDTH = 1198;
+const SCHEDULE_TABLE_WIDTH = SCHEDULE_LABEL_COLUMN_WIDTH + milestoneWeeks.length * SCHEDULE_PERIOD_WIDTH;
 
 const SelectControl = ({ value, onChange, options, label }) => {
     const isActive = value !== options[0]?.value;
@@ -275,8 +275,8 @@ export default function SonghyeonDetailedSchedule() {
                 <div className="flex items-center justify-between gap-5">
                     <div className="flex min-w-0 items-center gap-2.5">
                         <h2 className="shrink-0 text-[17px] font-bold text-[#E5E5E5]">송현·인사 TMO 통합 상세 일정</h2>
-                        <span className="shrink-0 rounded-full border border-[#505050]/60 bg-white/[0.04] px-2 py-0.5 text-[10px] font-bold text-[#86868B]">8–11월</span>
-                        <p className="truncate text-[12px] text-[#86868B]">업무보드 기록 + 11월 검토안 · 보고 후 일정 미정</p>
+                        <span className="shrink-0 rounded-full border border-[#505050]/60 bg-white/[0.04] px-2 py-0.5 text-[10px] font-bold text-[#86868B]">8–12월</span>
+                        <p className="truncate text-[12px] text-[#86868B]">11/29 보고 완료 · 민간 주도 전환 · 마스터플랜 결재 후 PoC 계획</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                         <SelectControl label="단계" value={selectedStage} onChange={setSelectedStage} options={[{ value: '전체', label: '단계 전체' }, ...milestoneStages.map((stage) => ({ value: stage.code, label: `${stage.code} ${stage.shortTitle}` }))]} />
@@ -312,7 +312,7 @@ export default function SonghyeonDetailedSchedule() {
             </div>
 
             {workspaceError && <p role="alert" className="px-5 py-3 text-[13px] text-[#d7b296]">{workspaceError}</p>}
-            <p className="px-5 py-2 text-[11px] text-[#86868B]">과거 기간은 업무보드 등록일정·착수/완료 처리일 기준이며 실제 수행일과 다를 수 있습니다. 11월 신규 기간은 검토안입니다.</p>
+            <p className="px-5 py-2 text-[11px] text-[#86868B]">과거 이력은 보존합니다. 12월은 추진방향 조정 검토기간이며, 공동기획·마스터플랜 결재·PoC의 실제 일정은 단계별 승인 후 확정합니다.</p>
             <div className="relative">
                 <div
                     ref={scheduleScrollRef}

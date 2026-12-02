@@ -226,7 +226,7 @@ test('상세 일정 row CRUD는 table 밖 전기영 전용 관리 rail, Task 연
   assert.match(schedule, /const canManageScheduleLinks = !isReadOnly && Boolean\(user\?\.id && member\)/);
   assert.match(schedule, /const canManageScheduleRows = canManageScheduleLinks && member\?\.staff_name === '전기영' && user\?\.email\?\.toLowerCase\(\) === 'jk\.jeon@igisam\.com'/);
   assert.match(schedule, /canManageScheduleRows \? \(\s*<aside\s*data-schedule-admin-rail/);
-  assert.match(schedule, /const SCHEDULE_TABLE_WIDTH = 1198/);
+  assert.match(schedule, /const SCHEDULE_TABLE_WIDTH = SCHEDULE_LABEL_COLUMN_WIDTH \+ milestoneWeeks.length \* SCHEDULE_PERIOD_WIDTH/);
   assert.doesNotMatch(schedule, /SCHEDULE_MANAGEMENT_COLUMN_WIDTH/,
     '중앙 일정 content 폭 계산에 외부 관리 rail 폭을 포함하면 안 됩니다.');
   const centerContentTag = schedule.match(/<div data-schedule-center-content[^>]*>/)?.[0] || '';

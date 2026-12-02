@@ -14,7 +14,7 @@ import SonghyeonTaskDetailDrawer from './SonghyeonTaskDetailDrawer';
 import SonghyeonTaskEditorModal from './SonghyeonTaskEditorModal';
 import SonghyeonTaskWorkflowModal from './SonghyeonTaskWorkflowModal';
 import { songhyeonTaskCategories } from '../../../data/songhyeonTaskCategories';
-import { SONGHYEON_GATE_STAGES } from '../../../data/songhyeonGateStages.js';
+import { SONGHYEON_TASK_GATE_OPTIONS as SONGHYEON_GATE_STAGES } from '../../../data/songhyeonGateStages.js';
 import { SONGHYEON_TASK_IMPORTANCE_LEVELS } from '../../../data/songhyeonTaskImportance.js';
 import { activeSonghyeonTaskLeads } from '../../../data/songhyeonTaskLeads.js';
 import { SONGHYEON_TASK_STATUSES } from '../../../data/songhyeonTaskStatuses.js';
