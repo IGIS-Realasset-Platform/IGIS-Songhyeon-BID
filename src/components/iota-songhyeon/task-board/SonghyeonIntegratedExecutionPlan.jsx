@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowRight, Check, CircleDot, Route, Users } from 'lucide-react';
-import { organizationRoles } from '../../../data/songhyeonTfData';
 import {
+  currentOrganizationRoles as organizationRoles,
+  currentReportSummary,
   currentExecutionContext as projectContext,
   currentExecutionStages as stages,
   currentWorkPlanPhases as workPlanPhases,
@@ -66,6 +67,7 @@ export default function SonghyeonIntegratedExecutionPlan() {
             통합업무보드의 개별 업무가 어떤 목적과 순서 안에서 움직이는지 설명합니다.<br />
             위에서 업무를 수행하고, 아래에서 현재 단계의 질문·수행업무·결과물·단계전환 기준을 함께 확인합니다.
           </p>
+          <p data-report-summary className="mt-3 text-[12px] leading-6 text-[#86868B]">{currentReportSummary}</p>
         </div>
       </div>
 
@@ -80,8 +82,8 @@ export default function SonghyeonIntegratedExecutionPlan() {
             <p data-summary-gate className="text-[12px] font-bold text-[#86868B]">단계전환 기준 · {currentStage.gate}</p>
           </div>
           <div data-next-stage className={`${summaryPanelLayout} border-x border-[#3c3c3c] bg-[#242423]`}>
-            <div data-summary-label className="flex items-center gap-2 text-[#a9c8e5]"><ArrowRight size={16} /><span className="text-[12px] font-bold">다음 단계</span></div>
-            <p data-summary-step className="text-[13px] font-bold text-[#86868B]">{nextStage.id}단계</p>
+            <div data-summary-label className="flex items-center gap-2 text-[#a9c8e5]"><ArrowRight size={16} /><span className="text-[12px] font-bold">조건 확인 병행 · 다음 결재</span></div>
+            <p data-summary-step className="text-[13px] font-bold text-[#86868B]">G{nextStage.id} · 마스터플랜 내부결재 전</p>
             <h3 data-summary-title className="text-[22px] font-bold">{nextStage.title}</h3>
             <p data-summary-description className="text-[14px] leading-6 text-[#bbb9af]">{nextStage.short}</p>
             <p data-summary-gate className="text-[12px] font-bold text-[#86868B]">단계전환 기준 · {nextStage.gate}</p>
@@ -102,7 +104,7 @@ export default function SonghyeonIntegratedExecutionPlan() {
           {stages.map((stage, index) => (
             <article key={stage.id} className={`relative min-h-[300px] p-4 ${index < stages.length - 1 ? 'border-r border-[#3c3c3c]' : ''} ${stage.status === '현재' ? 'bg-[#202a36]' : ''}`}>
               <div className="flex items-start justify-between">
-                <span className={`font-mono text-[11px] font-bold ${stage.status === '현재' ? 'text-[#67b7ff]' : 'text-[#686868]'}`}>0{stage.id + 1}</span>
+                <span className={`font-mono text-[11px] font-bold ${stage.status === '현재' ? 'text-[#67b7ff]' : 'text-[#686868]'}`}>G{stage.id}</span>
                 {stage.status === '현재' && <span className="rounded-[6px] border border-[#2997FF]/35 bg-[#2997FF]/10 px-2 py-0.5 text-[10px] font-bold text-[#67b7ff]">현재</span>}
               </div>
               <h3 className="mt-5 break-keep text-[15px] font-bold leading-6">{stage.title}</h3>
@@ -225,8 +227,8 @@ export default function SonghyeonIntegratedExecutionPlan() {
           <div className="overflow-hidden rounded-[16px] border border-[#2997FF]/30 bg-[#202a36]">
             <div className="border-b border-[#2997FF]/25 p-4">
               <p className="text-[11px] font-bold text-[#67b7ff]">현재 GATE</p>
-              <h3 className="mt-2 text-[17px] font-bold">민간 주도 전환 확인</h3>
-              <p className="mt-2 text-[12px] leading-5 text-[#a9c8e5]">아래 조건을 확인하고 공동기획 과업·기획비 협의로 이동합니다.</p>
+              <h3 className="mt-2 text-[17px] font-bold">G2 서비스 가설 · 전략안 보완</h3>
+              <p className="mt-2 text-[12px] leading-5 text-[#a9c8e5]">BID-079 보고·피드백은 완료 이력으로 유지하고, BID-026에서 전략 수정과 공동기획 준비를 진행합니다. 서울시 기존 협력 업무는 중단 상태를 유지합니다.</p>
             </div>
             <div className="p-4">
               {stageZeroExitCriteria.map((criterion, index) => (

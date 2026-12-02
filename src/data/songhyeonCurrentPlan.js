@@ -1,4 +1,5 @@
 import { SONGHYEON_GATE_STAGES } from './songhyeonGateStages.js';
+import { organizationRoles } from './songhyeonTfData.js';
 // 2026-11-29 내부 보고 및 11-30 TF 리드 지시 반영. 후속 날짜는 결재 후 확정.
 export const currentPlan = {
   reviewedAt: '2026-12-02',
@@ -53,16 +54,45 @@ export const currentExecutionStages = [
   { short: 'PoC 운영·성과측정 및 MVP·IOTA 적용 검토', gate: '유지·보완·중단·확대 판단', status: '후속' },
 ].map((stage, id) => ({ ...stage, id, title: SONGHYEON_GATE_STAGES[id] }));
 export const currentExecutionContext = {
-  currentStage: { id: 2, code: 'G2 서비스 가설 · 11/29 보고 후', name: '민간 주도 추진방향·마스터플랜 구체화', objective: '공공 공동 추진을 초기 전제로 두지 않고, 확보 가능한 공간·참여자·운영조건을 기준으로 계획을 다시 정리합니다.' },
+  currentStage: { id: 2, code: 'G2 서비스 가설 · BID-026 진행중', name: '민간 주도 TMO 전략안 보완', objective: 'BID-079 보고·피드백을 반영해 전략안을 수정하고, 공동기획 과업과 마스터플랜을 구체화합니다. G3 거점·인력·재원 조건 확인은 병행합니다.' },
   coreValue: '지역과 자산을 함께 운영하는 TMO 역량 확보',
   definition: '송현·인사에서 민간 운영기반과 성과를 검증하고, 검증한 운영방식과 파트너십을 IOTA 서울에 적용합니다.',
 };
-const phaseGates = { direction: 'G2 서비스 가설', brief: 'G2 서비스 가설', masterplan: 'G2 서비스 가설 · G3 실행조건', 'masterplan-approval': 'G3 실행조건', 'poc-plan': 'G4 MVP·협력 · G5 실행준비', poc: 'G6 실증·학습' };
-export const currentWorkPlanPhases = currentPlan.stages.map((stage, index) => ({
-  id: stage.id, stage: phaseGates[stage.id], title: stage.title, track: 'TF 공동', owner: 'TF 리드·기획추진센터·공간솔루션센터',
-  status: index === 0 ? '진행' : '후속', objective: stage.result, question: stage.decision,
-  tasks: stage.items.map(item => item.title), gate: stage.decision,
-}));
+export const currentReportSummary = 'BID-079 대표님 TMO 전략 보고 및 피드백 정리 · 완료 (079·080 통합) / BID-026 민간 주도 TMO 전략안 보완 · 진행중';
+
+// The lower execution plan uses exactly the same seven Gates as the task board.
+export const currentWorkPlanPhases = [
+  { title: '사전 조사자료 정리', status: '이력', question: '사업 검토에 필요한 근거자료가 확보되어 있는가?',
+    objective: '기존 국내외 사례·권역·자산·인구 조사결과를 보존하고 최신 전략의 근거로 활용합니다.',
+    tasks: ['국내외 사례·성과요인 정리', '권역·자산·이용자 자료 취합', '자료 출처·기준일·미확인사항 관리'] },
+  { title: '현장 문제·이용자·운영여건 확인', status: '보완조사', question: '실제 고객·상점·자산 운영자의 문제와 수요는 무엇인가?',
+    objective: '현장조사·운영파트너 사전 미팅 이력을 유지하고, 남은 인터뷰와 문제·수요 확인을 진행합니다.',
+    tasks: ['현장조사·문제정의 결과 활용', 'BID-018 운영파트너 사전 미팅 완료 이력', '자산 운영자 인터뷰·문제와 수요 보완'] },
+  { title: '민간 주도 전략·마스터플랜 수립', status: '진행', question: '민간이 실행할 브랜드·서비스·파트너십은 무엇인가?',
+    objective: 'BID-079 보고·피드백을 근거로 BID-026 전략안을 보완합니다. 이지스가 목적과 조건을 정하고 전문 파트너 후보의 경험을 활용해 공동기획합니다.',
+    tasks: ['BID-026 전략 보완·우선 서비스 재검토', 'BID-081 공동기획 과업·실비 협의 및 착수 승인', 'BID-082 브랜드·서비스·파트너십 마스터플랜'] },
+  { title: '실행조건 검토·마스터플랜 내부결재', status: '조건 확인 병행', question: '공간·참여자·비용·성과측정 근거로 사업 추진을 판단할 수 있는가?',
+    objective: 'G2 기획과 병행해 거점·인력·재원·필수 인허가를 확인합니다. 실행조건·성과측정·사업비 가정을 종합한 뒤 마스터플랜을 내부결재합니다.',
+    tasks: ['BID-019 거점·인력·재원 및 참여조건 확인', 'BID-049·050 비용 구분·성과측정계획', 'BID-051 결재자료 종합 → BID-083 마스터플랜 결재'] },
+  { title: '결재 후 PoC 상세계획 구체화', status: '결재 후', question: '승인된 마스터플랜을 어떤 범위와 운영방식으로 검증할 것인가?',
+    objective: '마스터플랜 내부결재 완료 후 PoC 1·2의 대상·규모·기간·파트너 역할·운영조건을 구체화합니다.',
+    tasks: ['BID-060 PoC 실행범위·검증방법 확정', '거점·참여 파트너 역할·운영조건 합의', '계약·보험·회계 및 보고·이슈관리 계획'] },
+  { title: '실행 준비·PoC 예산 별도 결재', status: '후속', question: '책임·운영·측정 준비와 집행예산이 별도로 승인되었는가?',
+    objective: '고객 안내·예약·측정 도구와 현장 준비사항을 점검하고 PoC 실행계획·집행예산을 별도 결재합니다. 기존 통합플랫폼을 활용합니다.',
+    tasks: ['BID-058·059 기존 도구·플랫폼의 PoC 항목 준비', '현장·인력·안전·계약·데이터 수집 준비 확인', 'BID-065 PoC 실행계획·집행예산 별도 결재'] },
+  { title: 'PoC 실행·평가 및 후속 판단', status: '실행 승인 후', question: '실제 이용·구매·재참여와 지속운영 가능성이 확인되었는가?',
+    objective: '승인 범위 안에서 실증하고 고객·상점·자산 효과와 운영비를 평가합니다. 결과에 따라 MVP·IOTA 적용을 판단하며 공공협력은 필요가 확인된 부분에 한해 검토합니다.',
+    tasks: ['BID-069 승인된 PoC 현장 실행', '이용·구매·재참여·자산 효과·운영비 측정', '유지·보완·중단·MVP 전환 및 IOTA 적용 검토'] },
+].map((phase, index) => ({ ...phase, id: `G${index}`, stage: SONGHYEON_GATE_STAGES[index],
+  track: 'TF 공동', owner: 'TF 리드·기획추진센터·공간솔루션센터', gate: currentExecutionStages[index].gate }));
+
+export const currentOrganizationRoles = organizationRoles.map(role => role.organization !== '기획추진실' ? role : {
+  ...role, responsibilities: [
+    '민간 주도 TMO 사업구조·공동기획 과업 및 단계별 결재사항 정리',
+    '초기 공공 공동추진 업무는 중단 유지, 성과 확보 후 필요한 공공 역할만 검토',
+    '송현·인사 운영성과의 MVP 전환 및 IOTA 적용조건 검토',
+  ],
+});
 export const currentDecisionBoundaries = [
   { item: '사전 공동기획 과업·실비', availableStage: '공동기획 착수 전', reason: '과업·기간·산출물·비용 검토 후 별도 승인. 후속 운영계약 보장 없음' },
   { item: '마스터플랜 내부결재', availableStage: '공동기획 완료 후', reason: '초기 브랜드·서비스·파트너십·성과측정·사업비 구상 승인' },
