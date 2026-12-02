@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { getHomePlanOverview, homeExecutionSteps, homeGateStages } from '../src/data/songhyeonHomePlan.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8');
@@ -15,8 +16,8 @@ test('홈은 프로젝트 서사부터 최근 기록까지 이어지는 스크�
   assert.match(source, /일하는 방식/);
   assert.match(source, /프로젝트 통합 현황/);
   assert.match(source, /최근 업무와 문서/);
-  assert.match(source, /hypothesisPipeline\.map/);
-  assert.match(source, /milestoneStages\.map/);
+  assert.match(source, /homeExecutionSteps\.map/);
+  assert.match(source, /homeGateStages\.map/);
   assert.doesNotMatch(source, /tracking-/u);
   assert.doesNotMatch(source, /<Sparkles/u);
 });
@@ -25,9 +26,9 @@ test('홈 문구는 프로젝트의 현황과 다음 판단을 방문자 관점�
   const source = read('src/pages/Dashboard.jsx');
 
   for (const phrase of [
-    '전체 프로젝트 여정 속에서, 현재 과업의 위치를 확인합니다.',
-    '전체 일정에서 얼마나 시간이 지났는지, 실제 업무는 어디까지 완료됐는지 확인할 수 있습니다.',
-    '가정으로 시작하지 않고, 근거에서 앞으로 나아갑니다.',
+    '지금은 민간 주도 전략을 보완하는 단계입니다.',
+    '현재 핵심 업무는 BID-026 전략안 보완입니다.',
+    '마스터플랜을 먼저 결재하고, PoC를 구체화합니다.',
     '계획과 실행, 장소의 근거를 하나의 흐름으로 연결합니다.',
     '현재 단계와 Gate별 상세 일정, 실행주관, 연결된 업무를 확인하고 다음 의사결정 시점을 파악할 수 있습니다.',
     '누가 무엇을 언제까지 수행하는지, 현재 상태와 필요한 결정을 하나의 업무 원장에서 확인합니다.',
@@ -35,8 +36,9 @@ test('홈 문구는 프로젝트의 현황과 다음 판단을 방문자 관점�
     '최근의 기록에서 다음 결정을 확인합니다.',
   ]) assert.ok(source.includes(phrase), `홈에 확정 문구가 필요합니다: ${phrase}`);
 
-  assert.match(source, /실제 업무는 어디까지 완료됐는지 확인할 수 있습니다\.<br \/>\s*계획의 경과와 실행의 성과/);
-  assert.match(source, /실증 결과를 다음 결정으로 연결합니다\.<br \/>\s*각 단계는 명확한 완료 기준/);
+  assert.match(source, /BID-079에 통합/);
+  assert.match(source, /후속 운영계약이나 PoC 예산 승인을 보장하지 않습니다/);
+  assert.doesNotMatch(source, /schedulePosition|completionRate|currentWeek|loadScheduleRows|songhyeonMilestones/);
 
   for (const englishEyebrow of ['Songhyeon BID Project', 'Where we are', 'How we work', 'One project, connected views', 'Latest signals']) {
     assert.ok(!source.includes(englishEyebrow), `파란 섹션명은 한글로 표시해야 합니다: ${englishEyebrow}`);
@@ -50,13 +52,11 @@ test('홈 첫 화면은 송현·인사 TMO의 정의와 이지스가 추진하�
 
   assert.match(source, /프로젝트 정의/);
   assert.match(source, /이지스가 추진하는 이유/);
-  assert.match(continuousCopy, /송현·인사 권역의 자산·상권·문화기관을 하나의 운영 체계로 연결/);
-  assert.match(continuousCopy, /송현·인사 일대 자산의 운영 경험과 데이터를 바탕으로/);
-  assert.match(continuousCopy, /민관 협력의 실행 구조를 만들기 위해 이 프로젝트를 추진합니다/);
-  assert.match(source, /자산·상권·문화기관을<br \/>\s*하나의 운영 체계/);
-  assert.match(source, /도심 운영모델을<br \/>\s*설계·검증/);
-  assert.match(source, /개별 자산을 넘어<br \/>\s*지역 전체/);
-  assert.match(source, /실행 구조를 만들기 위해<br \/>\s*이 프로젝트/);
+  assert.match(continuousCopy, /초기에는 서울시 공동 추진 없이/);
+  assert.match(continuousCopy, /민간 운영기반과 성과를 확보한 뒤 필요한 공공 협력을 검토/);
+  assert.match(continuousCopy, /운영방식과 파트너십을 IOTA 서울에 적용/);
+  assert.match(continuousCopy, /이지스가 사업목적과 자산 조건·의사결정을 주도/);
+  assert.doesNotMatch(source, /민관 협력의 실행 구조를 만들기 위해/);
   assert.match(source, /mt-8 max-w-\[1080px\] space-y-6/);
   assert.match(source, /border-t border-white\/\[0\.14\] pt-6/);
   assert.doesNotMatch(source, /max-w-\[1080px\] grid-cols-2/);
@@ -97,16 +97,17 @@ test('홈의 공간 화면 소개 카드는 작은 글씨를 피하고 구분선
   assert.doesNotMatch(mapSection, /text-\[(?:10|11|12|13)px\]/, '공간 화면 카드에 지나치게 작은 글씨를 다시 사용하면 안 됩니다.');
 });
 
-test('홈 메인 제목 아래 실행계획 PDF는 브라우저 새 탭으로 열린다', () => {
+test('홈 보고자료는 멤버에게만 링크를 표시하고 공유 금지를 안내한다', () => {
   const source = read('src/pages/Dashboard.jsx');
-  const pdfPath = 'public/songhyeon-bid-direction-execution-plan-260813.pdf';
-
-  assert.match(source, /href="\/songhyeon-bid-direction-execution-plan-260813\.pdf"/);
+  assert.match(source, /href="https:\/\/drive.google.com\/file\/d\/1SyNfFr3Q_fHGpe89weSe9QBb0FNe5lKn\/view\?usp=drive_link"/);
   assert.match(source, /target="_blank"/);
   assert.match(source, /rel="noopener noreferrer"/);
-  assert.match(source, /송현 BID 프로젝트 방향 &amp; 실행계획_260813\.pdf/u);
-  assert.ok(fs.existsSync(path.join(root, pdfPath)));
-  assert.ok(fs.statSync(path.join(root, pdfPath)).size > 1_000_000);
+  assert.match(source, /IGIS TMO 사업화 전략\.pdf/u);
+  assert.match(source, /대표님 보고자료 \(대외비 \/ 사내 및 외부 공유 금지\)/);
+  assert.match(source, /canViewReport = Boolean\(user && member && !isGuest\)/);
+  assert.match(source, /canViewReport \? <a/);
+  assert.match(source, /보고자료는 멤버 로그인 후 확인할 수 있습니다/);
+  assert.doesNotMatch(source, /260813/);
 });
 
 test('홈 상단 이동 버튼은 하단 전략 구분선과 충분히 떨어진다', () => {
@@ -117,7 +118,6 @@ test('홈 상단 이동 버튼은 하단 전략 구분선과 충분히 떨어진
 test('홈은 실제 원장을 독립적으로 읽고 최근 목록만 경량 조회한다', () => {
   const source = read('src/pages/Dashboard.jsx');
   assert.match(source, /Promise\.allSettled/);
-  assert.match(source, /loadScheduleRows\(\)/);
   assert.match(source, /loadTasks\(\)/);
   assert.match(source, /loadSonghyeonMapActivitiesOverview\(\)/);
   assert.match(source, /loadRecentTaskFeedPosts\(4\)/);
@@ -129,6 +129,19 @@ test('홈은 실제 원장을 독립적으로 읽고 최근 목록만 경량 조
   assert.match(feedRepository, /\.limit\(/);
   assert.match(dataRepository, /export async function loadRecentDataRoomDocuments/);
   assert.match(dataRepository, /\.limit\(/);
+});
+
+test('현재 단계는 G2이며 실제 업무 집계와 결재 순서를 사용한다', () => {
+  const overview = getHomePlanOverview([{ status: '완료' }, { status: '중단' }, { status: '진행중' }, { status: '미착수' }]);
+  assert.equal(overview.currentStage.code, 'G2');
+  assert.equal(overview.currentWork, '민간 주도 TMO 전략안 보완');
+  assert.deepEqual(overview.taskCounts, { 미착수: 1, 진행중: 1, 완료: 1, 중단: 1 });
+  assert.equal(overview.taskTotal, 4);
+  assert.deepEqual(homeGateStages.map(stage => stage.code), ['G0', 'G1', 'G2', 'G3', 'G4', 'G5', 'G6']);
+  assert.deepEqual(homeExecutionSteps.map(step => step.id), ['plan', 'masterplan-approval', 'poc-plan', 'execution-approval', 'evaluation']);
+  assert.match(homeExecutionSteps[0].description, /기획 과업·실비를 승인한 뒤/);
+  assert.match(homeExecutionSteps[2].description, /마스터플랜 결재 후/);
+  assert.match(homeExecutionSteps[3].description, /집행예산을 별도 결재/);
 });
 
 test('서비스 가설 메뉴는 홈에 흡수되고 기존 URL은 홈 작업방식으로 보존된다', () => {

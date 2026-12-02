@@ -18,9 +18,7 @@ import {
   Target,
   UsersRound,
 } from 'lucide-react';
-import { getSonghyeonTodayMarker, milestoneStages, milestoneWeeks } from '../data/songhyeonMilestones';
-import { hypothesisPipeline } from '../data/songhyeonServiceHypotheses';
-import { loadScheduleRows } from '../lib/songhyeonScheduleRepository';
+import { getHomePlanOverview, homeGateStages, homeExecutionSteps } from '../data/songhyeonHomePlan';
 import { loadTasks } from '../lib/songhyeonTaskRepository';
 import { loadSonghyeonMapActivitiesOverview } from '../lib/songhyeonMapActivitiesRepository';
 import { loadRecentTaskFeedPosts } from '../lib/songhyeonTaskFeedRepository';
@@ -28,23 +26,12 @@ import { loadRecentDataRoomDocuments } from '../lib/songhyeonDataRoomRepository'
 import { useSonghyeonAuth } from '../context/SonghyeonAuthContext';
 
 const EMPTY_HOME_DATA = Object.freeze({
-  scheduleRows: [],
   tasks: [],
   mapOverview: null,
   posts: [],
   documents: [],
 });
 
-const WORK_STAGE_LINKS = ['G0', 'G1', 'G2', 'G3', 'G6'];
-const STATUS_LABELS = {
-  completed: '완료',
-  in_progress: '진행 중',
-  not_started: '미착수',
-  cancelled: '중단',
-};
-
-const clamp = (value, minimum = 0, maximum = 100) => Math.min(maximum, Math.max(minimum, value));
-const percentage = (count, total) => total ? Math.round((count / total) * 100) : 0;
 const formatDate = (value) => {
   if (!value) return '-';
   const match = String(value).match(/^(\d{4})[-.](\d{2})[-.](\d{2})/);
@@ -77,7 +64,8 @@ function LoadingLine() {
 
 export default function Dashboard() {
   const { hash } = useLocation();
-  const { isGuest } = useSonghyeonAuth();
+  const { isGuest, user, member } = useSonghyeonAuth();
+  const canViewReport = Boolean(user && member && !isGuest);
   const [data, setData] = useState(EMPTY_HOME_DATA);
   const [loading, setLoading] = useState(true);
   const [unavailable, setUnavailable] = useState(new Set());
@@ -85,7 +73,6 @@ export default function Dashboard() {
   useEffect(() => {
     let active = true;
     Promise.allSettled([
-      loadScheduleRows(),
       loadTasks(),
       loadSonghyeonMapActivitiesOverview(),
       loadRecentTaskFeedPosts(4),
@@ -99,11 +86,10 @@ export default function Dashboard() {
         return fallback;
       };
       setData({
-        scheduleRows: value(0, 'schedule', []),
-        tasks: value(1, 'tasks', []),
-        mapOverview: value(2, 'map', null),
-        posts: value(3, 'feed', []),
-        documents: value(4, 'data', []),
+        tasks: value(0, 'tasks', []),
+        mapOverview: value(1, 'map', null),
+        posts: value(2, 'feed', []),
+        documents: value(3, 'data', []),
       });
       setUnavailable(failed);
       setLoading(false);
@@ -119,34 +105,8 @@ export default function Dashboard() {
     return () => window.cancelAnimationFrame(frameId);
   }, [hash]);
 
-  const overview = useMemo(() => {
-    const marker = getSonghyeonTodayMarker();
-    const firstDate = milestoneWeeks[0]?.startDate || '';
-    const lastDate = milestoneWeeks.at(-1)?.endDate || '';
-    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
-    const schedulePosition = marker
-      ? ((marker.periodIndex + marker.periodProgress) / milestoneWeeks.length) * 100
-      : today < firstDate ? 0 : today > lastDate ? 100 : 0;
-    const currentWeek = marker ? milestoneWeeks[marker.periodIndex] : null;
-    const currentStage = milestoneStages.find((stage) => stage.code === currentWeek?.stage) || milestoneStages[0];
-    const scheduleCounts = Object.fromEntries(Object.keys(STATUS_LABELS).map((status) => [
-      status,
-      data.scheduleRows.filter((row) => row.status === status).length,
-    ]));
-    const taskCounts = ['미착수', '진행중', '완료', '중단'].reduce((counts, status) => ({
-      ...counts,
-      [status]: data.tasks.filter((task) => task.status === status).length,
-    }), {});
-    return {
-      marker,
-      currentWeek,
-      currentStage,
-      schedulePosition: clamp(schedulePosition),
-      scheduleCounts,
-      taskCounts,
-      completionRate: percentage(scheduleCounts.completed, data.scheduleRows.length),
-    };
-  }, [data.scheduleRows, data.tasks]);
+  const overview = useMemo(() => getHomePlanOverview(data.tasks), [data.tasks]);
+  const taskCount = status => loading ? <LoadingLine /> : unavailable.has('tasks') ? '확인 필요' : `${overview.taskCounts[status] || 0}건`;
 
   const stageHref = `/milestones?stage=${overview.currentStage.code}&focus=current`;
   const mapCatalog = data.mapOverview?.catalog || {};
@@ -247,31 +207,34 @@ export default function Dashboard() {
           <h1 className="mt-8 max-w-[990px] text-[70px] font-semibold leading-[1.02] text-white">
             송현·인사를 함께 운영하는<br />하나의 <span className="bg-gradient-to-r from-[#badaf5] via-[#9bc9ef] to-[#7ca9d3] bg-clip-text text-transparent">도시 경험</span>으로.
           </h1>
-          <a
-            href="/songhyeon-bid-direction-execution-plan-260813.pdf"
+          <div className="mt-6 w-fit max-w-full">
+            <p className="text-[14px] font-bold text-[#f28b82]">대표님 보고자료 (대외비 / 사내 및 외부 공유 금지)</p>
+          {canViewReport ? <a
+            href="https://drive.google.com/file/d/1SyNfFr3Q_fHGpe89weSe9QBb0FNe5lKn/view?usp=drive_link"
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-6 inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border border-white/[0.14] bg-black/20 px-4 py-2.5 text-[14px] font-semibold text-[#badaf5] transition-colors hover:border-[#8fc7ff]/60 hover:bg-[#8fc7ff]/10 hover:text-white"
+            className="mt-3 inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border border-white/[0.14] bg-black/20 px-4 py-2.5 text-[14px] font-semibold text-[#badaf5] transition-colors hover:border-[#8fc7ff]/60 hover:bg-[#8fc7ff]/10 hover:text-white"
           >
             <FileText size={16} />
-            송현 BID 프로젝트 방향 &amp; 실행계획_260813.pdf
+            IGIS TMO 사업화 전략.pdf
             <ArrowUpRight size={15} />
-          </a>
+          </a> : <p className="mt-3 text-[14px] text-[#b0b0b5]">보고자료는 멤버 로그인 후 확인할 수 있습니다.</p>}
+          </div>
           <div className="mt-8 max-w-[1080px] space-y-6">
             <article>
               <p className="text-[14px] font-bold text-[#8fc7ff]">프로젝트 정의</p>
               <p className="mt-3 text-[17px] leading-[1.7] text-[#b0b0b5]">
-                송현·인사 TMO 프로젝트는 송현·인사 권역의 자산·상권·문화기관을<br />
-                하나의 운영 체계로 연결해, 장소의 가치를 지속적으로 만들고 관리하는 도심 운영모델을<br />
-                설계·검증하는 프로젝트입니다.
+                송현·인사 권역의 자산·상권·문화기관을 연결해, 지역과 자산을 함께 운영하는 역량을 검증합니다.<br />
+                초기에는 서울시 공동 추진 없이, 이지스와 민간 파트너가 실행할 수 있는 사업부터 구체화합니다.<br />
+                민간 운영기반과 성과를 확보한 뒤 필요한 공공 협력을 검토합니다.
               </p>
             </article>
             <article className="border-t border-white/[0.14] pt-6">
               <p className="text-[14px] font-bold text-[#8fc7ff]">이지스가 추진하는 이유</p>
               <p className="mt-3 text-[17px] leading-[1.7] text-[#b0b0b5]">
-                이지스는 송현·인사 일대 자산의 운영 경험과 데이터를 바탕으로, 개별 자산을 넘어<br />
-                지역 전체의 이용 경험과 경쟁력을 높일 수 있는 민관 협력의 실행 구조를 만들기 위해<br />
-                이 프로젝트를 추진합니다.
+                개별 건물 관리만으로 만들기 어려운 장소의 매력과 고객 경험을 주변 상권·콘텐츠·서비스와 함께 만듭니다.<br />
+                송현·인사는 첫 검증 현장입니다. 여기서 확보한 운영방식과 파트너십을 IOTA 서울에 적용하고자 합니다.<br />
+                이지스가 사업목적과 자산 조건·의사결정을 주도하고, 전문 파트너 후보의 현장 경험을 활용합니다.
               </p>
             </article>
           </div>
@@ -286,9 +249,9 @@ export default function Dashboard() {
 
           <div className="mt-auto divide-y divide-white/[0.08] border-t border-white/[0.12] pt-2">
             {[
-              ['WHAT', '장소를 운영체계로 전환', '공간·서비스·관계를 하나의 TMO 운영모델로 연결합니다.'],
-              ['WHY', '결정 가능한 근거 구축', '데이터와 현장 관찰을 검증 가능한 결정 기준으로 바꿉니다.'],
-              ['OUTCOME', '검증된 실행체계 축적', 'MVP·운영 SOP·성과지표와 다음 확산 조건을 남깁니다.'],
+              ['방향', '민간 운영기반 우선 구축', '활용 가능한 거점·참여 상점·전문 파트너를 중심으로 실행여건을 확인합니다.'],
+              ['현재', '전략 보완·마스터플랜 구체화', 'BID-079 보고·피드백을 반영해 BID-026 전략 보완과 공동기획을 준비합니다.'],
+              ['원칙', '마스터플랜 결재 후 PoC', 'PoC 상세계획은 마스터플랜 결재 후 수립하고, 실행비는 별도 승인합니다.'],
             ].map(([label, title, description]) => (
               <article key={label} className="grid grid-cols-[74px_250px_minmax(0,1fr)] items-center gap-6 py-3.5">
                 <p className="text-[11px] font-bold text-[#747479]">{label}</p>
@@ -303,11 +266,11 @@ export default function Dashboard() {
       <section id="where-we-are" className="mx-auto w-[1200px] max-w-full px-6 py-[112px]">
           <SectionHeading
             eyebrow="프로젝트 현재 위치"
-            title="전체 프로젝트 여정 속에서, 현재 과업의 위치를 확인합니다."
+            title="지금은 민간 주도 전략을 보완하는 단계입니다."
             description={(
               <>
-                전체 일정에서 얼마나 시간이 지났는지, 실제 업무는 어디까지 완료됐는지 확인할 수 있습니다.<br />
-                계획의 경과와 실행의 성과를 정확한 지표로 확인하고, 다음에 집중해야 할 과제를 판단합니다.
+                11월 29일 대표님 보고·피드백을 BID-079에 통합했고, 현재 핵심 업무는 BID-026 전략안 보완입니다.<br />
+                G3 거점·참여조건 확인을 병행하며, 후속 일정과 예산은 공동기획 및 내부결재에 따라 정합니다.
               </>
             )}
         />
@@ -317,28 +280,26 @@ export default function Dashboard() {
             <div>
               <div className="flex items-center gap-3">
                 <span className="rounded-full border border-[#5c88ae]/50 bg-[#365775]/30 px-3 py-1.5 text-[11px] font-bold text-[#9bc9ef]">현재</span>
-                <span className="text-[13px] font-semibold text-[#85858a]">{overview.marker?.dateLabel || '프로젝트 일정'}</span>
+                <span className="text-[13px] font-semibold text-[#85858a]">BID-026 · 전략안 보완</span>
               </div>
               <p className="mt-6 text-[15px] font-semibold text-[#8fc7ff]">{overview.currentStage.code}</p>
-              <h3 className="mt-2 whitespace-nowrap text-[38px] font-semibold text-white">{overview.currentStage.title}</h3>
-              <p className="mt-4 whitespace-nowrap text-[15px] leading-[1.65] text-[#99999f]">{overview.currentStage.objective}</p>
+              <h3 className="mt-2 text-[34px] font-semibold text-white">{overview.currentWork}</h3>
+              <p className="mt-4 text-[15px] leading-[1.65] text-[#99999f]">민간 실행조건을 반영해 전략을 보완하고,<br />공동기획 과업과 마스터플랜을 구체화합니다.</p>
               <div className="mt-7 flex items-center gap-2 text-[13px] font-bold text-white/80">
                 마일스톤에서 현재 단계 보기 <ArrowUpRight size={15} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </div>
             </div>
             <div className="grid grid-cols-2 content-end gap-x-10 gap-y-9">
-              <Metric label="일정상 위치" value={`${Math.round(overview.schedulePosition)}%`} note={`${milestoneWeeks.length}주 전체 일정`} accent />
-              <Metric label="상세 일정 완료" value={`${overview.completionRate}%`} note={`${overview.scheduleCounts.completed || 0} / ${data.scheduleRows.length || 0}건`} />
-              <Metric label="진행 중 일정" value={loading ? <LoadingLine /> : `${overview.scheduleCounts.in_progress || 0}건`} note="마일스톤 원장 기준" />
-              <Metric label="다음 결정" value={overview.currentStage.gate} note={overview.currentStage.gateDecision} />
+              <Metric label="진행 중 업무" value={taskCount('진행중')} note="통합업무보드 기준" accent />
+              <Metric label="완료 업무" value={taskCount('완료')} note="누적 완료 이력" />
+              <Metric label="공동기획 착수 전" value="기획비 승인" note="과업·산출물·기간 협의" />
+              <Metric label="PoC 상세계획 전" value="마스터플랜 결재" note="PoC 실행비 결재와 별도" />
             </div>
           </div>
           <div className="border-t border-white/[0.08] px-10 py-9">
-            <div className="relative h-2 overflow-hidden rounded-full bg-white/[0.16] shadow-[inset_0_0_0_1px_rgba(255,255,255,.04)]">
-              <div className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#4f8fc6] to-[#a9d7ff] shadow-[0_0_16px_rgba(126,181,228,.45)]" style={{ width: `${overview.schedulePosition}%` }} />
-            </div>
+            <p className="text-[13px] text-[#96969c]">현재 G2 기획 · G3 실행조건 확인 병행 · 후속 일정은 과업·결재 후 확정</p>
             <div className="mt-6 grid grid-cols-7 gap-4">
-              {milestoneStages.map((stage) => {
+              {homeGateStages.map((stage) => {
                 const isCurrent = stage.code === overview.currentStage.code;
                 return (
                   <div key={stage.code} className={`rounded-[10px] py-2 ${isCurrent ? 'bg-[#315474]/35 px-3 text-white' : 'text-[#85858a]'}`}>
@@ -356,28 +317,28 @@ export default function Dashboard() {
         <div className="mx-auto w-[1200px] max-w-full px-6 py-[112px]">
           <SectionHeading
             eyebrow="일하는 방식"
-            title="가정으로 시작하지 않고, 근거에서 앞으로 나아갑니다."
+            title="마스터플랜을 먼저 결재하고, PoC를 구체화합니다."
             description={(
               <>
-                기존 서비스·운영 가설의 핵심을 다섯 단계로 압축했습니다. 현장의 조건을 확인하고, 실행 가능한 가설을 세우며, 실증 결과를 다음 결정으로 연결합니다.<br />
-                각 단계는 명확한 완료 기준을 충족한 뒤 다음 단계로 이어집니다.
+                기존 조사와 인사동 에디션·PoC 1·2 구상을 기초자료로 활용하고, 민간 실행여건에 맞춰 보완합니다.<br />
+                사전 공동기획은 과업·실비 승인 후 진행하며, 후속 운영계약이나 PoC 예산 승인을 보장하지 않습니다.
               </>
             )}
           />
           <div className="mt-14 grid grid-cols-5 overflow-hidden rounded-[26px] border border-white/[0.12] bg-[#222221]">
-            {hypothesisPipeline.map((stage, index) => {
-              const isCurrentStage = WORK_STAGE_LINKS[index] === overview.currentStage.code;
+            {homeExecutionSteps.map((stage, index) => {
+              const isCurrentStage = stage.stage === overview.currentStage.code;
               return <Link
                 key={stage.id}
-                to={`/milestones?stage=${WORK_STAGE_LINKS[index]}`}
-                className={`${index < hypothesisPipeline.length - 1 ? 'border-r border-white/[0.11]' : ''} ${isCurrentStage ? 'bg-[#24394b] shadow-[inset_0_3px_0_#8fc7ff]' : ''} group flex min-h-[360px] cursor-pointer flex-col p-6 transition-colors hover:bg-[#2b3d4c]`}
+                to={`/milestones?stage=${stage.stage}`}
+                className={`${index < homeExecutionSteps.length - 1 ? 'border-r border-white/[0.11]' : ''} ${isCurrentStage ? 'bg-[#24394b] shadow-[inset_0_3px_0_#8fc7ff]' : ''} group flex min-h-[360px] cursor-pointer flex-col p-6 transition-colors hover:bg-[#2b3d4c]`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[14px] font-bold text-[#91c8f5]">{stage.step}</span>
+                  <span className="text-[14px] font-bold text-[#91c8f5]">{stage.stage}</span>
                   <ArrowUpRight size={15} className="text-[#56565b] transition-colors group-hover:text-white" />
                 </div>
                 {isCurrentStage && <span className="mt-5 w-fit rounded-full border border-[#8fc7ff]/40 bg-[#8fc7ff]/10 px-2.5 py-1 text-[12px] font-bold text-[#a8d7ff]">현재 단계</span>}
-                <h3 className={`${isCurrentStage ? 'mt-4' : 'mt-10'} whitespace-nowrap text-[23px] font-semibold text-white`}>{stage.title}</h3>
+                <h3 className={`${isCurrentStage ? 'mt-4' : 'mt-10'} break-keep text-[23px] font-semibold text-white`}>{stage.title}</h3>
                 <p className="mt-4 text-[15px] leading-[1.65] text-[#a1a1a6]">{stage.description}</p>
                 <div className="mt-auto border-t border-white/[0.09] pt-4">
                   <p className="text-[12px] font-bold uppercase text-[#737379]">Gate</p>
@@ -405,12 +366,12 @@ export default function Dashboard() {
             <div className="mt-auto">
               <p className="text-[12px] font-bold text-[#77777c]">마일스톤</p>
               <h3 className="mt-3 whitespace-nowrap text-[31px] font-semibold text-white">{overview.currentStage.code} · {overview.currentStage.shortTitle}</h3>
-              <p className="mt-3 max-w-[560px] text-[14px] leading-[1.65] text-[#8d8d92]">현재 단계와 Gate별 상세 일정, 실행주관, 연결된 업무를 확인하고 다음 의사결정 시점을 파악할 수 있습니다.</p>
+              <p className="mt-3 max-w-[560px] text-[14px] leading-[1.65] text-[#8d8d92]">현재 단계와 Gate별 상세 일정, 실행주관, 연결된 업무를 확인하고 다음 의사결정 시점을 파악할 수 있습니다. 아래 현황은 통합업무보드 기준입니다.</p>
               <div className="mt-7 grid grid-cols-4 gap-3">
-                {Object.entries(STATUS_LABELS).map(([key, label]) => (
-                  <div key={key} className="rounded-[13px] bg-black/20 px-4 py-3">
+                {['완료', '진행중', '미착수', '중단'].map((label) => (
+                  <div key={label} className="rounded-[13px] bg-black/20 px-4 py-3">
                     <p className="text-[10px] font-semibold text-[#69696e]">{label}</p>
-                    <p className="mt-1 text-[20px] font-semibold text-white">{overview.scheduleCounts[key] || 0}</p>
+                    <p className="mt-1 text-[20px] font-semibold text-white">{taskCount(label)}</p>
                   </div>
                 ))}
               </div>
@@ -427,8 +388,8 @@ export default function Dashboard() {
               <h3 className="mt-3 whitespace-nowrap text-[31px] font-semibold text-white">실행은 업무 단위로.</h3>
               <p className="mt-3 text-[14px] leading-[1.65] text-[#979da2]">누가 무엇을 언제까지 수행하는지, 현재 상태와 필요한 결정을 하나의 업무 원장에서 확인합니다.</p>
               <div className="mt-7 flex gap-6 border-t border-white/[0.1] pt-5">
-                <Metric label="진행 중" value={loading ? <LoadingLine /> : `${overview.taskCounts['진행중'] || 0}`} note="실행 업무" accent />
-                <Metric label="완료" value={loading ? <LoadingLine /> : `${overview.taskCounts['완료'] || 0}`} note="누적 업무" />
+                <Metric label="진행 중" value={taskCount('진행중')} note="실행 업무" accent />
+                <Metric label="완료" value={taskCount('완료')} note="누적 업무" />
               </div>
             </div>
           </Link>
