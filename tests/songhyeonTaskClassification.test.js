@@ -43,3 +43,14 @@ test('review SQL preserves historical status and protects concurrent edits', () 
   assert.match(sql,/'before',to_jsonb\(original\)/);
   assert.doesNotMatch(sql,/delete from|set archived_at|disable row level security/i);
 });
+
+test('merged report stays in history without a duplicate feedback milestone', () => {
+  assert.ok(!currentPlan.stages.some(s=>s.items.some(i=>i.taskKeys.includes('TMO-20261130-DIRECTION'))));
+  const schedule=buildNovemberSchedule({tasks:[
+    {sourceKey:'TMO-20261129-REPORT',taskName:'대표님 TMO 전략 보고 및 피드백 정리',status:'완료'},
+    {sourceKey:'G1-WS03-T03',taskName:'민간 주도 TMO 전략안 보완',status:'진행중'},
+  ],rows:[],links:[]});
+  assert.equal(schedule.items.filter(i=>i.sourceKey==='TMO-20261129-REPORT').length,1);
+  assert.ok(!schedule.items.some(i=>i.sourceKey==='NOV26-direction'));
+  assert.equal(schedule.items.find(i=>i.sourceKey==='G1-WS03-T03').status,'in_progress');
+});

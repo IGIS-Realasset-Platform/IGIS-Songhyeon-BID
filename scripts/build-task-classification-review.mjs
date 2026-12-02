@@ -1,18 +1,10 @@
-import { currentPlan } from '../src/data/songhyeonCurrentPlan.js';
-import { taskClassificationReview } from '../src/data/songhyeonTaskClassificationReview.js';
-import { getExistingTaskGate } from '../src/data/songhyeonGateStages.js';
+import { readFileSync } from 'node:fs';
 
 export const classificationRevision = 'task-content-review-20261202';
-export const classificationChanges = taskClassificationReview.map(({ key, version, gate, rank, ...fields }) => {
-  const phase = currentPlan.stages.find(p => p.items.some(i => i.taskKeys.includes(key)));
-  const item = phase.items.find(i => i.taskKeys.includes(key));
-  const split = new Set(item.taskKeys.map(getExistingTaskGate)).size > 1;
-  return { key, version, rank: rank ?? 50,
-    parent: `NOV26-${item.id}${split ? `-${gate.split(' ')[0]}` : ''}`,
-    patch: { gateStage: gate, stage: gate, planPhase: phase.id,
-      nextAction: `${phase.period}. ${phase.decision}.`, ...fields,
-      classificationRevision } };
-});
+// This review is already applied. Read its immutable snapshot so later task
+// merges cannot rewrite the historical migration or recreate removed work.
+const appliedSql = readFileSync(new URL('../supabase/migrations/202612020006_task_content_classification.sql', import.meta.url), 'utf8');
+export const classificationChanges = JSON.parse(appliedSql.match(/changes jsonb := \$data\$([\s\S]*?)\$data\$::jsonb;/)[1]);
 
 export function buildClassificationSql() {
   return `-- Content-based classification within the existing G0–G6 framework.

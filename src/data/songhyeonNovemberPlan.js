@@ -30,7 +30,7 @@ export function planTaskGroups(tasks) {
 // User-shared meeting log (2026-11-02). Event status does not overwrite task status.
 export const meetingHistory = [
   { id: '20261105-urbanplay', date: '2026-11-05', title: '어반플레이 운영파트너 사전 미팅 완료', topic: 'partner', taskKeys: ['G1-WS01-T05'], source: '11/30 리드 확인', note: '운영 경험·협업 가능성·예산 시나리오 확인. 운영사 선정·계약과 구분.' },
-  { id: '20261129-report', date: '2026-11-29', title: '대표님 내부 보고 완료', topic: 'internal', taskKeys: ['TMO-20261129-REPORT'], source: '11/30 리드 확인', note: '보고 후 민간 주도 선행, 공공협력 후속 검토로 방향 조정. 마스터플랜 승인이나 PoC 실행 승인과 구분.' },
+  { id: '20261129-report', date: '2026-11-29', title: '대표님 TMO 전략 보고 및 피드백 정리', topic: 'internal', taskKeys: ['TMO-20261129-REPORT'], source: '11/30 리드 확인', note: '보고·피드백은 BID-079에 통합. 민간 주도 전략 수정은 BID-026에서 진행. 마스터플랜 승인이나 PoC 실행 승인과 구분.' },
   { id: '20260728-field', date: '2026-07-28', title: '송현·인사동 1차 답사', topic: 'field', taskKeys: ['G0-WS01-T05'], note: '8월 착수 이전의 선행 답사. 타임라인 표시범위 이전 일정.' },
   { id: '20260902-seoul', date: '2026-09-02', title: '서울시 주택부동산수석 설명자료 제공', topic: 'public', taskKeys: ['G3-WS03-T04'], note: '김세신 주택부동산수석 대상 설명자료 제공.' },
   { id: '20260908-seoul', date: '2026-09-08', title: '서울시 관계자 미팅', topic: 'public', taskKeys: ['G3-WS03-T04'], note: '김세신 주택부동산수석, 최승호 공공개발담당관 개발정책팀장, 송동욱 공공개발담당관 과장, 이광구 도시공간전략과 과장 미팅.' },

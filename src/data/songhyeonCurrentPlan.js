@@ -9,7 +9,6 @@ export const currentPlan = {
       result: '민간 실행범위·공공협력 제외 조건·TF 후속 과업', decision: '서울시 공동 추진 없이 실행 가능한 사업기반 정리',
       items: [
         { id: 'strategy', title: '민간 주도 TMO 전략안 보완', taskKeys: ['G1-WS03-T03'], description: '현재 핵심 업무. 11/29 피드백을 반영해 민간 실행 전제와 브랜드·서비스·파트너십 방향을 재정리하고 공동기획 과업으로 연결.' },
-        { id: 'direction', title: '대표님 피드백 반영 및 민간 주도 전환', taskKeys: ['TMO-20261130-DIRECTION'], description: '11/29 내부 보고 피드백을 반영. 초기 공공 예산·공간·후원을 전제하지 않고, 성과 확인 후 필요한 공공 협력을 검토.' },
         { id: 'conditions', title: '활용 거점·참여 상점·자원 재확인', taskKeys: ['G1-WS01-T06', 'G1-WS02-T02'], description: '쌈지길 등 거점의 사용 가능성, 상점 참여의향, 공간·인력·재원의 제약을 확인. 사용권이나 파트너 선정을 확정한 것으로 보지 않음.', resource: { label: '상점 조사·TOP 10', to: '/map-activities/shop-research' } },
         { id: 'evidence', title: '기존 문제정의·우선 서비스 재검토', taskKeys: ['G1-WS01-T07', 'G1-WS03-T01', 'G1-WS03-T02'], description: '완료된 조사와 인사동 에디션, PoC 1·2 및 MVP 구상을 기초자료로 활용하고 민간 실행여건에 맞춰 보완.' },
       ] },
