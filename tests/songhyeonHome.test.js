@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { getHomePlanOverview, homeExecutionSteps, homeGateStages } from '../src/data/songhyeonHomePlan.js';
+import { getHomePlanOverview, HOME_WORK_STAGE_LINKS, homeGateStages } from '../src/data/songhyeonHomePlan.js';
+import { hypothesisPipeline } from '../src/data/songhyeonServiceHypotheses.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8');
@@ -16,7 +17,7 @@ test('홈은 프로젝트 서사부터 최근 기록까지 이어지는 스크�
   assert.match(source, /일하는 방식/);
   assert.match(source, /프로젝트 통합 현황/);
   assert.match(source, /최근 업무와 문서/);
-  assert.match(source, /homeExecutionSteps\.map/);
+  assert.match(source, /hypothesisPipeline\.map/);
   assert.match(source, /homeGateStages\.map/);
   assert.doesNotMatch(source, /tracking-/u);
   assert.doesNotMatch(source, /<Sparkles/u);
@@ -26,9 +27,9 @@ test('홈 문구는 프로젝트의 현황과 다음 판단을 방문자 관점�
   const source = read('src/pages/Dashboard.jsx');
 
   for (const phrase of [
-    '지금은 민간 주도 전략을 보완하는 단계입니다.',
+    '전체 프로젝트 여정 속에서, 현재 과업의 위치를 확인합니다.',
     '현재 핵심 업무는 BID-026 전략안 보완입니다.',
-    '마스터플랜을 먼저 결재하고, PoC를 구체화합니다.',
+    '가정으로 시작하지 않고, 근거에서 앞으로 나아갑니다.',
     '계획과 실행, 장소의 근거를 하나의 흐름으로 연결합니다.',
     '현재 단계와 Gate별 상세 일정, 실행주관, 연결된 업무를 확인하고 다음 의사결정 시점을 파악할 수 있습니다.',
     '누가 무엇을 언제까지 수행하는지, 현재 상태와 필요한 결정을 하나의 업무 원장에서 확인합니다.',
@@ -37,7 +38,7 @@ test('홈 문구는 프로젝트의 현황과 다음 판단을 방문자 관점�
   ]) assert.ok(source.includes(phrase), `홈에 확정 문구가 필요합니다: ${phrase}`);
 
   assert.match(source, /BID-079에 통합/);
-  assert.match(source, /후속 운영계약이나 PoC 예산 승인을 보장하지 않습니다/);
+  assert.doesNotMatch(source, /먼저 결재|기획비 승인|실행비 별도 결재|후속 운영계약이나 PoC 예산 승인/);
   assert.doesNotMatch(source, /schedulePosition|completionRate|currentWeek|loadScheduleRows|songhyeonMilestones/);
 
   for (const englishEyebrow of ['Songhyeon BID Project', 'Where we are', 'How we work', 'One project, connected views', 'Latest signals']) {
@@ -133,17 +134,16 @@ test('홈은 실제 원장을 독립적으로 읽고 최근 목록만 경량 조
   assert.match(dataRepository, /\.limit\(/);
 });
 
-test('현재 단계는 G2이며 실제 업무 집계와 결재 순서를 사용한다', () => {
+test('기존 일하는 방식은 유지하고 현재 G2 표시와 실제 업무 집계를 사용한다', () => {
   const overview = getHomePlanOverview([{ status: '완료' }, { status: '중단' }, { status: '진행중' }, { status: '미착수' }]);
   assert.equal(overview.currentStage.code, 'G2');
   assert.equal(overview.currentWork, '민간 주도 TMO 전략안 보완');
   assert.deepEqual(overview.taskCounts, { 미착수: 1, 진행중: 1, 완료: 1, 중단: 1 });
   assert.equal(overview.taskTotal, 4);
   assert.deepEqual(homeGateStages.map(stage => stage.code), ['G0', 'G1', 'G2', 'G3', 'G4', 'G5', 'G6']);
-  assert.deepEqual(homeExecutionSteps.map(step => step.id), ['plan', 'masterplan-approval', 'poc-plan', 'execution-approval', 'evaluation']);
-  assert.match(homeExecutionSteps[0].description, /기획 과업·실비를 승인한 뒤/);
-  assert.match(homeExecutionSteps[2].description, /마스터플랜 결재 후/);
-  assert.match(homeExecutionSteps[3].description, /집행예산을 별도 결재/);
+  assert.deepEqual(hypothesisPipeline.map(step => step.title), ['근거 확보', '기회 정의', '가설 등록', '실행성 검증', '실증·학습']);
+  assert.deepEqual(HOME_WORK_STAGE_LINKS, ['G0', 'G1', 'G2', 'G3', 'G6']);
+  assert.equal(hypothesisPipeline[HOME_WORK_STAGE_LINKS.indexOf(overview.currentStage.code)].id, 'hypothesis');
 });
 
 test('서비스 가설 메뉴는 홈에 흡수되고 기존 URL은 홈 작업방식으로 보존된다', () => {

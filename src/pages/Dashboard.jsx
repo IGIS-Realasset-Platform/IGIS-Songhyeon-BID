@@ -18,7 +18,8 @@ import {
   Target,
   UsersRound,
 } from 'lucide-react';
-import { getHomePlanOverview, homeGateStages, homeExecutionSteps } from '../data/songhyeonHomePlan';
+import { getHomePlanOverview, homeGateStages, HOME_WORK_STAGE_LINKS } from '../data/songhyeonHomePlan';
+import { hypothesisPipeline } from '../data/songhyeonServiceHypotheses';
 import { loadTasks } from '../lib/songhyeonTaskRepository';
 import { loadSonghyeonMapActivitiesOverview } from '../lib/songhyeonMapActivitiesRepository';
 import { loadRecentTaskFeedPosts } from '../lib/songhyeonTaskFeedRepository';
@@ -249,9 +250,9 @@ export default function Dashboard() {
 
           <div className="mt-auto divide-y divide-white/[0.08] border-t border-white/[0.12] pt-2">
             {[
-              ['방향', '민간 운영기반 우선 구축', '활용 가능한 거점·참여 상점·전문 파트너를 중심으로 실행여건을 확인합니다.'],
-              ['현재', '전략 보완·마스터플랜 구체화', 'BID-079 보고·피드백을 반영해 BID-026 전략 보완과 공동기획을 준비합니다.'],
-              ['원칙', '마스터플랜 결재 후 PoC', 'PoC 상세계획은 마스터플랜 결재 후 수립하고, 실행비는 별도 승인합니다.'],
+              ['WHAT', '장소를 운영체계로 전환', '공간·서비스·관계를 하나의 TMO 운영모델로 연결합니다.'],
+              ['WHY', '결정 가능한 근거 구축', '데이터와 현장 관찰을 검증 가능한 결정 기준으로 바꿉니다.'],
+              ['OUTCOME', '검증된 실행체계 축적', 'MVP·운영 SOP·성과지표와 다음 확산 조건을 남깁니다.'],
             ].map(([label, title, description]) => (
               <article key={label} className="grid grid-cols-[74px_250px_minmax(0,1fr)] items-center gap-6 py-3.5">
                 <p className="text-[11px] font-bold text-[#747479]">{label}</p>
@@ -266,11 +267,11 @@ export default function Dashboard() {
       <section id="where-we-are" className="mx-auto w-[1200px] max-w-full px-6 py-[112px]">
           <SectionHeading
             eyebrow="프로젝트 현재 위치"
-            title="지금은 민간 주도 전략을 보완하는 단계입니다."
+            title="전체 프로젝트 여정 속에서, 현재 과업의 위치를 확인합니다."
             description={(
               <>
                 11월 29일 대표님 보고·피드백을 BID-079에 통합했고, 현재 핵심 업무는 BID-026 전략안 보완입니다.<br />
-                G3 거점·참여조건 확인을 병행하며, 후속 일정과 예산은 공동기획 및 내부결재에 따라 정합니다.
+                G3 거점·참여조건 확인을 병행하고 있습니다. 후속 일정은 미정입니다.
               </>
             )}
         />
@@ -292,12 +293,11 @@ export default function Dashboard() {
             <div className="grid grid-cols-2 content-end gap-x-10 gap-y-9">
               <Metric label="진행 중 업무" value={taskCount('진행중')} note="통합업무보드 기준" accent />
               <Metric label="완료 업무" value={taskCount('완료')} note="누적 완료 이력" />
-              <Metric label="공동기획 착수 전" value="기획비 승인" note="과업·산출물·기간 협의" />
-              <Metric label="PoC 상세계획 전" value="마스터플랜 결재" note="PoC 실행비 결재와 별도" />
+              <Metric label="미착수 업무" value={taskCount('미착수')} note="통합업무보드 기준" />
+              <Metric label="중단 업무" value={taskCount('중단')} note="기존 이력 포함" />
             </div>
           </div>
           <div className="border-t border-white/[0.08] px-10 py-9">
-            <p className="text-[13px] text-[#96969c]">현재 G2 기획 · G3 실행조건 확인 병행 · 후속 일정은 과업·결재 후 확정</p>
             <div className="mt-6 grid grid-cols-7 gap-4">
               {homeGateStages.map((stage) => {
                 const isCurrent = stage.code === overview.currentStage.code;
@@ -317,28 +317,28 @@ export default function Dashboard() {
         <div className="mx-auto w-[1200px] max-w-full px-6 py-[112px]">
           <SectionHeading
             eyebrow="일하는 방식"
-            title="마스터플랜을 먼저 결재하고, PoC를 구체화합니다."
+            title="가정으로 시작하지 않고, 근거에서 앞으로 나아갑니다."
             description={(
               <>
-                기존 조사와 인사동 에디션·PoC 1·2 구상을 기초자료로 활용하고, 민간 실행여건에 맞춰 보완합니다.<br />
-                사전 공동기획은 과업·실비 승인 후 진행하며, 후속 운영계약이나 PoC 예산 승인을 보장하지 않습니다.
+                기존 서비스·운영 가설의 핵심을 다섯 단계로 압축했습니다. 현장의 조건을 확인하고, 실행 가능한 가설을 세우며, 실증 결과를 다음 결정으로 연결합니다.<br />
+                각 단계는 명확한 완료 기준을 충족한 뒤 다음 단계로 이어집니다.
               </>
             )}
           />
           <div className="mt-14 grid grid-cols-5 overflow-hidden rounded-[26px] border border-white/[0.12] bg-[#222221]">
-            {homeExecutionSteps.map((stage, index) => {
-              const isCurrentStage = stage.stage === overview.currentStage.code;
+            {hypothesisPipeline.map((stage, index) => {
+              const isCurrentStage = HOME_WORK_STAGE_LINKS[index] === overview.currentStage.code;
               return <Link
                 key={stage.id}
-                to={`/milestones?stage=${stage.stage}`}
-                className={`${index < homeExecutionSteps.length - 1 ? 'border-r border-white/[0.11]' : ''} ${isCurrentStage ? 'bg-[#24394b] shadow-[inset_0_3px_0_#8fc7ff]' : ''} group flex min-h-[360px] cursor-pointer flex-col p-6 transition-colors hover:bg-[#2b3d4c]`}
+                to={`/milestones?stage=${HOME_WORK_STAGE_LINKS[index]}`}
+                className={`${index < hypothesisPipeline.length - 1 ? 'border-r border-white/[0.11]' : ''} ${isCurrentStage ? 'bg-[#24394b] shadow-[inset_0_3px_0_#8fc7ff]' : ''} group flex min-h-[360px] cursor-pointer flex-col p-6 transition-colors hover:bg-[#2b3d4c]`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[14px] font-bold text-[#91c8f5]">{stage.stage}</span>
+                  <span className="text-[14px] font-bold text-[#91c8f5]">{stage.step}</span>
                   <ArrowUpRight size={15} className="text-[#56565b] transition-colors group-hover:text-white" />
                 </div>
                 {isCurrentStage && <span className="mt-5 w-fit rounded-full border border-[#8fc7ff]/40 bg-[#8fc7ff]/10 px-2.5 py-1 text-[12px] font-bold text-[#a8d7ff]">현재 단계</span>}
-                <h3 className={`${isCurrentStage ? 'mt-4' : 'mt-10'} break-keep text-[23px] font-semibold text-white`}>{stage.title}</h3>
+                <h3 className={`${isCurrentStage ? 'mt-4' : 'mt-10'} whitespace-nowrap text-[23px] font-semibold text-white`}>{stage.title}</h3>
                 <p className="mt-4 text-[15px] leading-[1.65] text-[#a1a1a6]">{stage.description}</p>
                 <div className="mt-auto border-t border-white/[0.09] pt-4">
                   <p className="text-[12px] font-bold uppercase text-[#737379]">Gate</p>
