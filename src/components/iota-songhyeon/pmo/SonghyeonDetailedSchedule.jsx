@@ -143,7 +143,8 @@ export default function SonghyeonDetailedSchedule() {
             if (selectedStage !== '전체' && item.stage !== selectedStage) return;
             if (selectedLead !== '전체' && item.leadLabel !== selectedLead) return;
             if (selectedState !== '전체' && item.status !== selectedState) return;
-            if (metricFilter === 'scheduled' && (item.itemType !== 'task' || !Number.isInteger(item.startIndex) || !Number.isInteger(item.endIndex))) return;
+            if (metricFilter === 'scheduled' && (item.itemType !== 'task' || !(item.startDate && item.endDate)
+                && !(Number.isInteger(item.startIndex) && Number.isInteger(item.endIndex)))) return;
             if (metricFilter === 'completed' && (item.itemType !== 'task' || item.status !== 'completed')) return;
             if (metricFilter === 'in_progress' && (item.itemType !== 'task' || item.status !== 'in_progress')) return;
             if (metricFilter === 'milestones' && item.itemType !== 'lv1') return;
@@ -213,7 +214,8 @@ export default function SonghyeonDetailedSchedule() {
     const taskItems = scheduleItems.filter((item) => item.itemType === 'task');
     const statistics = {
         total: taskItems.length,
-        scheduled: taskItems.filter((item) => Number.isInteger(item.startIndex) && Number.isInteger(item.endIndex)).length,
+        scheduled: taskItems.filter((item) => (item.startDate && item.endDate)
+            || (Number.isInteger(item.startIndex) && Number.isInteger(item.endIndex))).length,
         inProgress: taskItems.filter((item) => item.status === 'in_progress').length,
         completed: taskItems.filter((item) => item.status === 'completed').length,
         milestones: scheduleItems.filter((item) => item.itemType === 'lv1').length,

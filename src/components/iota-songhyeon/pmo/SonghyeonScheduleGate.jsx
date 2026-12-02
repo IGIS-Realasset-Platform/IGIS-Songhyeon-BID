@@ -14,7 +14,7 @@ const COLUMNS = milestoneWeeks.map((week) => ({
 const TIMELINE_DATA = milestoneStages.map((stage) => ({
     category: 'Gate',
     name: `${stage.code} ${stage.shortTitle}`,
-    desc: stage.objective,
+    desc: stage.result,
     lead: stage.responsible[0],
     coop: stage.responsible.slice(1).join(';') || stage.accountable,
     schedule: Object.fromEntries(milestoneWeeks.filter((_, index) => stage.weeks.includes(index)).map((week) => [`w${week.week}`, '●'])),
@@ -79,7 +79,7 @@ export default function SonghyeonScheduleGate() {
                         ))}
                     </div>
                 )}
-                actions={<div className="text-right"><p className="text-[12px] font-bold text-[#bdbba7]">8–12월 추진이력 · 민간 주도 TMO</p><p className="mt-1 text-[10px] text-[#86868B]">11/29 보고 완료 · 마스터플랜 내부결재 선행</p></div>}
+                actions={<div className="text-right"><p className="text-[12px] font-bold text-[#bdbba7]">BID-079 보고·피드백 완료 · BID-026 전략 보완 진행</p><p className="mt-1 text-[10px] text-[#86868B]">마스터플랜 내부결재 → PoC 상세계획 → 실행비 별도 결재 · 후속 일정 미정</p></div>}
             />
 
             {timelineView === 'detail' ? <SonghyeonDetailedSchedule /> : (

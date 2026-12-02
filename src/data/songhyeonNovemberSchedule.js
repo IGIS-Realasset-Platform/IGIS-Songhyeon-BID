@@ -1,5 +1,5 @@
 import { novemberPlan, resolvePlanItem, meetingHistory, upcomingMeetings } from './songhyeonNovemberPlan.js';
-import { SONGHYEON_GATE_STAGES, getExistingTaskGate } from './songhyeonGateStages.js';
+import { SONGHYEON_GATE_STAGES, getExistingTaskGate, normalizeSonghyeonGateStage } from './songhyeonGateStages.js';
 import { currentExecutionStages } from './songhyeonCurrentPlan.js';
 
 export const SCHEDULE_PERIOD_WIDTH = 48;
@@ -15,37 +15,59 @@ const historyStage = {
   weeks: Array.from({ length: 16 }, (_, index) => index),
   responsible: ['TF 공동'], accountable: '송현·인사 TMO TF', items: [],
 };
-export const milestoneStages = SONGHYEON_GATE_STAGES.map((label, index) => {
+const taskGate = task => normalizeSonghyeonGateStage(task?.gateStage || getExistingTaskGate(task?.sourceKey));
+export const buildMilestoneStages = (tasks = []) => SONGHYEON_GATE_STAGES.map((label, index) => {
+  const byKey = new Map(tasks.map(task => [task.sourceKey, task]));
+  const gateFor = key => taskGate(byKey.get(key) || { sourceKey: key });
   const code = label.split(' ')[0];
   const items = novemberPlan.stages.flatMap(phase => phase.items.flatMap(item => {
-    const taskKeys = item.taskKeys.filter(key => getExistingTaskGate(key) === label);
+    // Public cooperation is a later decision, not a reactivation of stopped work.
+    if (item.id === 'public-later') return [];
+    const taskKeys = item.taskKeys.filter(key => gateFor(key) === label && byKey.get(key)?.status !== '중단');
     if (!taskKeys.length) return [];
-    const split = new Set(item.taskKeys.map(getExistingTaskGate)).size > 1;
+    const split = new Set(item.taskKeys.map(gateFor)).size > 1;
     return [{ ...item, id: split ? `${item.id}-${code}` : item.id, planItemId: item.id,
       taskKeys, period: phase.period, result: phase.result, decision: phase.decision,
       weeks: phase.weeks.map(week => week + 12) }];
   }));
   return { code, title: label.slice(3), shortTitle: label.slice(3), items,
-    weeks: index < 2 ? historyStage.weeks : [...new Set(items.flatMap(item => item.weeks))],
+    // Summary dots indicate historical work/current direction change, not future deadlines.
+    weeks: index < 2 ? historyStage.weeks : index === 2 ? [15] : [],
     objective: currentExecutionStages[index].gate, decision: currentExecutionStages[index].gate,
     result: currentExecutionStages[index].short, period: index < 2 ? '기존 조사·협의 이력' : '일정은 과업·결재에 따라 확정',
     responsible: ['TF 리드', '기획추진센터', '공간솔루션센터'], accountable: '송현·인사 TMO TF' };
 });
+export const milestoneStages = buildMilestoneStages();
+const itemOutputs = {
+  strategy: '민간 주도 전략 수정안·공동기획 요구사항',
+  conditions: '거점 사용조건·참여의향·인력·재원 확인표',
+  evidence: '문제·수요 근거와 우선 서비스 선정안',
+  brief: '공동기획 과업서·산출물·기간·기획비 승인안',
+  masterplan: '브랜드·서비스·파트너십·운영역할 마스터플랜',
+  measurement: '성과지표·측정방법·비용 구분·부담주체',
+  hypotheses: '검증가설·기대효과·판단기준',
+  feasibility: '공간·운영·원가·인허가 검토 및 결재자료',
+  'masterplan-approval': '마스터플랜 내부결재 결과·보완조건',
+  'poc-scope': '결재 후 PoC 대상·범위·기간·평가방법',
+  'poc-readiness': '파트너 역할·계약·인력·도구·현장 준비계획',
+  'poc-approval': 'PoC 실행계획·집행예산 별도 결재 결과',
+  poc: '실증 결과·성과평가·후속 사업화 판단',
+};
 export const responsibilityMatrix = [{
   id: 'history', stage: 'G0', category: '조사·추진이력', task: '기존 조사·현장방문·문제정의 결과 취합',
   responsible: 'TF 공동', consulted: ['기획추진센터', '공간솔루션센터'], external: '자산 운영자·지역 상점',
   output: '사례조사·인구분석·현장기록·문제정의 초안', gatePoint: '완료된 조사결과를 전략안의 근거로 활용',
 }, ...milestoneStages.flatMap(stage => stage.items.map(item => ({
   id: item.id, stage: stage.code, category: stage.title, task: item.title,
-  responsible: item.owner?.split('·')[0] || (item.id === 'conditions' ? '기획추진센터' : 'TF 리드'),
-  consulted: ['기획추진센터', '공간솔루션센터'], external: item.id === 'conditions' ? '자산 운영자·상점·운영파트너' : '협의 필요 시 확인',
-  output: stage.result, gatePoint: stage.decision,
+  responsible: item.owner?.split('·')[0] || (item.planItemId === 'conditions' ? '기획추진센터' : 'TF 리드'),
+  consulted: ['기획추진센터', '공간솔루션센터'], external: item.planItemId === 'conditions' ? '자산 운영자·상점·운영파트너 후보' : '협의 필요 시 확인',
+  output: itemOutputs[item.planItemId] || item.result, gatePoint: item.decision,
 })))];
 
 responsibilityMatrix.splice(1, 0, {
-  id: 'public-history', stage: 'G0', category: '서울시 협의·보고', task: '9월 설명·미팅 및 10월 보고자료 제공',
+  id: 'public-history', stage: 'G3·G4', category: '서울시 협의·보고', task: '기존 협의·보고 이력 보존 · 공동추진 중단',
   responsible: 'TF 리드', consulted: ['기획추진센터'], external: '서울시 관련 조직',
-  output: '설명자료·미팅 기록·시장 보고용 자료', gatePoint: '기존 이력 보존. 초기 공동 추진은 제외하며 성과 확인 후 필요한 협력만 검토',
+  output: '설명자료·미팅 기록·중단 사유', gatePoint: '기존 업무는 중단 유지. 민간 기반·성과 확인 후 필요한 협력만 별도 검토',
 });
 
 export function getSonghyeonTodayMarker(date = new Date()) {
@@ -63,10 +85,7 @@ export function getSonghyeonTodayMarker(date = new Date()) {
 }
 
 const statusMap = { 완료: 'completed', 진행중: 'in_progress', 미착수: 'not_started', 예정: 'planned', 중단: 'cancelled', '일부 완료': 'in_progress' };
-const rangeFor = stage => stage.weeks.length ? {
-  startIndex: stage.weeks[0], endIndex: stage.weeks.at(-1),
-  startDate: milestoneWeeks[stage.weeks[0]].startDate, endDate: milestoneWeeks[stage.weeks.at(-1)].endDate,
-} : { startIndex: null, endIndex: null, startDate: '', endDate: '' };
+const undatedRange = { startIndex: null, endIndex: null, startDate: '', endDate: '' };
 
 function recordedDates(task) {
   const dateOnly = value => {
@@ -125,18 +144,20 @@ export function buildNovemberSchedule(workspace = { tasks: [], rows: [], links: 
       sourceText: `${event.note}\n출처: ${event.source || '11/2 공유 미팅 및 외부 일정'}. 개별 일정 이력이며 연결 업무의 전체 완료 여부와 구분.`,
       dateBasis: upcoming ? '사용자 공유 예정일' : '사용자 공유 일정', isMeeting: true };
   };
-  const currentKeys = new Set(novemberPlan.stages.flatMap(stage => stage.items.flatMap(item => item.taskKeys)));
+  const stages = buildMilestoneStages(workspace.tasks);
+  const currentKeys = new Set(stages.flatMap(stage => stage.items.flatMap(item => item.taskKeys)));
   const historical = workspace.tasks.filter(task => !currentKeys.has(task.sourceKey) && ['완료', '진행중', '중단'].includes(task.status));
   const history = { sourceKey: 'NOV26-HISTORY', itemType: 'lv1', stage: '', parentSourceKey: null,
     displayName: '기존 조사·현장확인 및 추진이력', leadLabel: 'TF 공동', categoryMain: '8월부터 · 통합업무보드 기준', status: 'unknown', planningOnly: true };
   items.push(history);
   const historicalRows = historical.map(task => ({
-    sourceKey: task.sourceKey, itemType: 'task', stage: getExistingTaskGate(task.sourceKey).split(' ')[0], parentSourceKey: `NOV26-HISTORY-${historyCategory(task)[0]}`,
+    sourceKey: task.sourceKey, itemType: 'task', stage: taskGate(task).split(' ')[0], parentSourceKey: `NOV26-HISTORY-${historyCategory(task)[0]}`,
     displayName: task.taskName, sourceText: [task.taskPurpose, task.completionSummary].filter(Boolean).join('\n'),
     leadLabel: task.leadDept, status: statusMap[task.status], planningOnly: true,
     ...recordedDates(task), categoryMain: recordedDates(task).dateBasis,
   }));
-  historicalRows.push(...meetingHistory.map(event => eventRow(event, `NOV26-HISTORY-${event.topic}`, 'G0')));
+  historicalRows.push(...meetingHistory.map(event => eventRow(event, `NOV26-HISTORY-${event.topic}`,
+    taskGate(tasks.get(event.taskKeys[0]) || { sourceKey: event.taskKeys[0] }).split(' ')[0])));
   for (const [id, label] of [['cases', '국내외 사례조사·성과요인'], ['data', '권역·자산·인구조사 및 자료체계'], ['field', '현장확인·문제정의·적용방향'], ['public', '서울시 협의·보고 이력'], ['internal', '내부 협의·재원검토'], ['partner', '운영파트너·공예기관 접점']]) {
     const children = historicalRows.filter(row => row.parentSourceKey === `NOV26-HISTORY-${id}`);
     const status = children.some(row => row.status === 'in_progress') ? 'in_progress' : children.length ? 'completed' : 'unknown';
@@ -146,17 +167,15 @@ export function buildNovemberSchedule(workspace = { tasks: [], rows: [], links: 
   }
   Object.assign(history, groupRange(historicalRows), { status: historicalRows.some(row => row.status === 'in_progress') ? 'in_progress'
     : historicalRows.some(row => row.status === 'cancelled') ? 'history' : historicalRows.length ? 'completed' : 'unknown' });
-  for (const stage of milestoneStages.filter(stage => stage.items.length)) {
-    const range = rangeFor(stage);
+  for (const stage of stages.filter(stage => stage.items.length)) {
     const parent = { sourceKey: `NOV26-${stage.code}`, stage: stage.code, itemType: 'lv1', parentSourceKey: null,
       displayName: `${stage.code} ${stage.title}`, leadLabel: 'TF 리드', categoryMain: stage.period,
-      status: 'unknown', planningOnly: true, ...range };
+      status: 'unknown', planningOnly: true, ...undatedRange };
     items.push(parent);
     const children = [];
     for (const planItem of stage.items) {
       const resolved = resolvePlanItem(planItem, workspace.tasks);
-      const itemRange = rangeFor(planItem);
-      const group = { ...parent, ...itemRange, sourceKey: `NOV26-${planItem.id}`, parentSourceKey: parent.sourceKey, itemType: 'lv2',
+      const group = { ...parent, ...undatedRange, sourceKey: `NOV26-${planItem.id}`, parentSourceKey: parent.sourceKey, itemType: 'lv2',
         displayName: planItem.title, sourceText: planItem.description, categoryMain: planItem.period,
         status: statusMap[resolved.status] || 'unknown' };
       items.push(group);
@@ -173,19 +192,18 @@ export function buildNovemberSchedule(workspace = { tasks: [], rows: [], links: 
           && row?.updatedAt >= '2026-12-02';
         const recorded = recordedDates(task);
         const activeStart = task.status === '진행중' && task.startedAt ? recorded.startDate : '';
-        items.push({ ...group, ...row, ...itemRange,
-          ...(activeStart && planItem.weeks.length ? { startDate: activeStart } : {}),
-          ...(task.status === '완료' ? { ...recorded, startIndex: null, endIndex: null } : {}),
+        items.push({ ...group, ...row, ...undatedRange, ...recorded,
           ...(persistedNovemberDates ? { startDate: row.startDate, endDate: row.endDate } : {}),
           sourceKey: key, itemType: 'task', parentSourceKey: group.sourceKey, stage: stage.code,
           displayName: task.taskName, sourceText: task.taskPurpose || task.sourceText || planItem.description,
           leadLabel: task.leadDept, status: statusMap[task.status] || 'unknown',
-          categoryMain: task.status === '완료' ? recorded.dateBasis : planItem.weeks.length
-            ? activeStart ? '착수 처리일 · 추진방향 조정' : '추진방향 조정 · 검토기간' : planItem.period, planningOnly: !row,
+          categoryMain: task.status === '완료' ? recorded.dateBasis : persistedNovemberDates ? '등록된 일정'
+            : activeStart ? '착수 처리일 · 마감은 등록값 기준' : planItem.period, planningOnly: !row,
         });
         addTaskLink(key);
       }
       items.push(...upcomingMeetings.filter(event => event.planItem === planItem.planItemId
+        && event.taskKeys.some(key => planItem.taskKeys.includes(key))
         && !items.some(row => row.sourceKey === `MEETING-${event.id}`))
         .map(event => eventRow(event, group.sourceKey, stage.code, true)));
       Object.assign(group, groupRange(items.filter(item => item.parentSourceKey === group.sourceKey)));

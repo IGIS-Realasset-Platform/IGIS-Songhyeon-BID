@@ -45,8 +45,8 @@ export const meetingHistory = [
 ];
 export const upcomingMeetings = [
   { id: 'internal-am-funds', title: 'IGIS 내부 협의 · AM·자금', planItem: 'measurement', taskKeys: ['G3-WS04-T01'], note: '자산 활용 및 자금 관련 내부 협의 필요. 일정 미정.' },
-  { id: 'gs-parnas', title: 'GS리테일·파르나스(GS P&L) 협의', planItem: 'conditions', taskKeys: ['G1-WS01-T05'], note: '호텔·리테일 협력 가능성 확인을 위한 미팅 필요. 일정 미정.' },
-  { id: 'insa-association', title: '인사전통문화보존회 협의', planItem: 'conditions', taskKeys: ['G1-WS01-T05'], note: '지역 협력 및 참여조건 확인을 위한 미팅 필요. 일정 미정.' },
-  { id: 'insa-shops', title: '인사동 업체 협의', planItem: 'conditions', taskKeys: ['G1-WS01-T05'], note: '상점 후보의 참여의향·제공 가능 콘텐츠 확인을 위한 미팅 필요. 일정 미정.' },
-  { id: 'kcdf', title: 'KCDF 후속 협의', planItem: 'conditions', taskKeys: ['G1-WS01-T05'], note: '공예기관 협력 가능성 구체화를 위한 미팅 필요. 일정 미정.' },
+  { id: 'gs-parnas', title: 'GS리테일·파르나스(GS P&L) 협의', planItem: 'conditions', taskKeys: ['G1-WS01-T06'], note: '호텔·리테일 협력 가능성 확인을 위한 미팅 필요. 일정 미정.' },
+  { id: 'insa-association', title: '인사전통문화보존회 협의', planItem: 'conditions', taskKeys: ['G1-WS01-T06'], note: '지역 협력 및 참여조건 확인을 위한 미팅 필요. 일정 미정.' },
+  { id: 'insa-shops', title: '인사동 업체 협의', planItem: 'conditions', taskKeys: ['G1-WS01-T06'], note: '상점 후보의 참여의향·제공 가능 콘텐츠 확인을 위한 미팅 필요. 일정 미정.' },
+  { id: 'kcdf', title: 'KCDF 후속 협의', planItem: 'conditions', taskKeys: ['G1-WS01-T06'], note: '공예기관 협력 가능성 구체화를 위한 미팅 필요. 일정 미정.' },
 ];

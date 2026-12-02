@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildNovemberSchedule, milestoneWeeks, SCHEDULE_PERIOD_WIDTH, getSonghyeonTodayMarker } from '../src/data/songhyeonNovemberSchedule.js';
+import { buildNovemberSchedule, milestoneStages, responsibilityMatrix, milestoneWeeks, SCHEDULE_PERIOD_WIDTH, getSonghyeonTodayMarker } from '../src/data/songhyeonNovemberSchedule.js';
 
 test('shared meetings are grouped by topic with planned and uncertain dates kept distinct', () => {
   const tasks = [{ sourceKey: 'G1-WS01-T05', taskName: '파트너 협의', status: '진행중' }];
@@ -65,10 +65,63 @@ test('every completed, in-progress and cancelled board task is included once wit
   assert.equal(JSON.stringify(workspace), before);
   const active = taskRows.find(item => item.sourceKey === 'G1-WS03-T03');
   assert.equal(active.startDate, '2026-10-06');
-  assert.equal(active.endDate, '2026-12-07');
+  assert.equal(active.endDate, '');
   assert.match(active.categoryMain, /착수 처리일/);
   assert.equal(new Set(result.items.map(item => item.sourceKey)).size, result.items.length);
   for (const row of taskRows) assert.ok(result.items.some(item => item.sourceKey === row.parentSourceKey));
+});
+
+test('current gate and merged report are preserved; stopped public work remains history', () => {
+  const tasks = [
+    { sourceKey: 'TMO-20261129-REPORT', gateStage: 'G2 서비스 가설', taskName: '대표님 TMO 전략 보고 및 피드백 정리', status: '완료' },
+    { sourceKey: 'G3-WS03-T03', gateStage: 'G3 실행조건', taskName: '공공 협의', status: '중단', taskPurpose: '민간 성과 확보 전 공동 추진 중단' },
+    { sourceKey: 'G1-WS01-T06', gateStage: 'G3 실행조건', taskName: '참여조건 확인', status: '진행중' },
+    { sourceKey: 'G1-WS01-T05', gateStage: 'G1 기회·인터뷰', taskName: '운영파트너 사전 미팅', status: '완료' },
+    { sourceKey: 'G1-WS03-T03', gateStage: 'G2 서비스 가설', taskName: '민간 전략 보완', status: '진행중' },
+    { sourceKey: 'MANUAL-POPULATION-ANALYSIS-20260907', gateStage: 'G0 사전 리서치', taskName: '인구 분석', status: '완료' },
+  ];
+  const result = buildNovemberSchedule({ tasks, rows: [], links: [] });
+  const row = key => result.items.find(item => item.sourceKey === key);
+  assert.equal(row('MEETING-20261129-report').stage, 'G2');
+  assert.equal(row('G3-WS03-T03').parentSourceKey, 'NOV26-HISTORY-public');
+  assert.equal(row('G3-WS03-T03').status, 'cancelled');
+  assert.match(row('G3-WS03-T03').sourceText, /중단/);
+  assert.equal(row('MANUAL-POPULATION-ANALYSIS-20260907').stage, 'G0');
+  assert.equal(row('TMO-20261130-DIRECTION'), undefined);
+  assert.equal(row('NOV26-public-later'), undefined);
+  for (const id of ['gs-parnas', 'insa-association', 'insa-shops', 'kcdf']) {
+    const event = row(`MEETING-${id}`);
+    assert.equal(event.stage, 'G3');
+    assert.equal(event.parentSourceKey, row('G1-WS01-T06').parentSourceKey);
+    assert.ok(result.links.some(link => link.scheduleSourceKey === event.sourceKey && link.taskSourceKey === 'G1-WS01-T06'));
+    assert.equal(result.links.some(link => link.scheduleSourceKey === event.sourceKey && link.taskSourceKey === 'G1-WS01-T05'), false);
+  }
+  assert.equal(row('G1-WS03-T03').stage, 'G2');
+  assert.equal(row('G1-WS03-T03').startDate, '');
+  assert.equal(row('NOV26-G2').endDate, '');
+  assert.equal(row('NOV26-G2').endIndex, null);
+});
+
+test('live gate assignment takes precedence over original source key', () => {
+  const sourceKey = 'G1-WS03-T03';
+  const result = buildNovemberSchedule({ tasks: [{ sourceKey, taskName: '전략 검토', gateStage: 'G3 실행조건', status: '진행중' }], rows: [], links: [] });
+  const row = result.items.find(item => item.sourceKey === sourceKey);
+  assert.equal(row.stage, 'G3');
+  assert.equal(result.items.find(item => item.sourceKey === row.parentSourceKey).parentSourceKey, 'NOV26-G3');
+});
+
+test('R&R separates masterplan approval, PoC scope and execution budget approval', () => {
+  const approval = responsibilityMatrix.findIndex(item => item.id === 'masterplan-approval');
+  const scope = responsibilityMatrix.findIndex(item => item.id === 'poc-scope');
+  const execution = responsibilityMatrix.findIndex(item => item.id === 'poc-approval');
+  assert.ok(approval >= 0 && approval < scope && scope < execution);
+  assert.equal(responsibilityMatrix[approval].stage, 'G3');
+  assert.match(responsibilityMatrix[approval].output, /마스터플랜 내부결재/);
+  assert.match(responsibilityMatrix[scope].output, /결재 후 PoC/);
+  assert.match(responsibilityMatrix[execution].output, /집행예산 별도 결재/);
+  assert.match(responsibilityMatrix.find(item => item.id === 'public-history').task, /중단/);
+  assert.equal(responsibilityMatrix.some(item => item.id === 'public-later'), false);
+  assert.ok(milestoneStages.slice(3).every(stage => stage.weeks.length === 0));
 });
 
 test('completion processing date is distinguished from registered dates; missing dates remain empty', () => {
