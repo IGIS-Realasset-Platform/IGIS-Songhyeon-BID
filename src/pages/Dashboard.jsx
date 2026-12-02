@@ -207,18 +207,18 @@ export default function Dashboard() {
           <h1 className="mt-8 max-w-[990px] text-[70px] font-semibold leading-[1.02] text-white">
             송현·인사를 함께 운영하는<br />하나의 <span className="bg-gradient-to-r from-[#badaf5] via-[#9bc9ef] to-[#7ca9d3] bg-clip-text text-transparent">도시 경험</span>으로.
           </h1>
-          <div className="mt-6 w-fit max-w-full">
-            <p className="text-[14px] font-bold text-[#f28b82]">대표님 보고자료 (대외비 / 사내 및 외부 공유 금지)</p>
+          <div className="mt-6 flex w-fit max-w-full items-center gap-4">
           {canViewReport ? <a
             href="https://drive.google.com/file/d/1SyNfFr3Q_fHGpe89weSe9QBb0FNe5lKn/view?usp=drive_link"
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-3 inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border border-white/[0.14] bg-black/20 px-4 py-2.5 text-[14px] font-semibold text-[#badaf5] transition-colors hover:border-[#8fc7ff]/60 hover:bg-[#8fc7ff]/10 hover:text-white"
+            className="inline-flex w-fit shrink-0 cursor-pointer items-center gap-2 rounded-full border border-white/[0.14] bg-black/20 px-4 py-2.5 text-[14px] font-semibold text-[#badaf5] transition-colors hover:border-[#8fc7ff]/60 hover:bg-[#8fc7ff]/10 hover:text-white"
           >
             <FileText size={16} />
             IGIS TMO 사업화 전략.pdf
             <ArrowUpRight size={15} />
-          </a> : <p className="mt-3 text-[14px] text-[#b0b0b5]">보고자료는 멤버 로그인 후 확인할 수 있습니다.</p>}
+          </a> : <p className="text-[14px] text-[#b0b0b5]">보고자료는 멤버 로그인 후 확인할 수 있습니다.</p>}
+            <span className="text-[14px] font-bold text-[#f28b82]">(대외비 / 사내 및 외부 공유 금지)</span>
           </div>
           <div className="mt-8 max-w-[1080px] space-y-6">
             <article>

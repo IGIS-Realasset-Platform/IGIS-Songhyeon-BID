@@ -19,7 +19,7 @@ test('프로젝트 키와 지리적 비교는 유지하고 홈은 최신 보고�
   assert.deepEqual(SONGHYEON_FEED_PROJECTS, [{ value: 'SONGHYEON_BID', label: '송현·인사 TMO' }]);
   const home = read('src/pages/Dashboard.jsx');
   assert.match(home, /IGIS TMO 사업화 전략.pdf/);
-  assert.match(home, /대표님 보고자료/);
+  assert.match(home, /\(대외비 \/ 사내 및 외부 공유 금지\)/);
   const population = read('src/pages/PopulationInsights.jsx');
   assert.match(population, /송현 209.0명\/격자, 인사동 142.3명\/격자/);
   assert.match(population, /송현·인사 TMO 적용 과제/);

@@ -103,7 +103,9 @@ test('홈 보고자료는 멤버에게만 링크를 표시하고 공유 금지�
   assert.match(source, /target="_blank"/);
   assert.match(source, /rel="noopener noreferrer"/);
   assert.match(source, /IGIS TMO 사업화 전략\.pdf/u);
-  assert.match(source, /대표님 보고자료 \(대외비 \/ 사내 및 외부 공유 금지\)/);
+  assert.doesNotMatch(source, /대표님 보고자료/);
+  assert.match(source, /mt-6 flex w-fit max-w-full items-center gap-4/);
+  assert.match(source, /<\/a>[\s\S]*?<span className="text-\[14px\] font-bold text-\[#f28b82\]">\(대외비 \/ 사내 및 외부 공유 금지\)<\/span>/);
   assert.match(source, /canViewReport = Boolean\(user && member && !isGuest\)/);
   assert.match(source, /canViewReport \? <a/);
   assert.match(source, /보고자료는 멤버 로그인 후 확인할 수 있습니다/);
