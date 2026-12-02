@@ -314,7 +314,6 @@ export default function SonghyeonDetailedSchedule() {
             </div>
 
             {workspaceError && <p role="alert" className="px-5 py-3 text-[13px] text-[#d7b296]">{workspaceError}</p>}
-            <p className="px-5 py-2 text-[11px] text-[#86868B]">과거 이력은 보존합니다. 12월은 추진방향 조정 검토기간이며, 공동기획·마스터플랜 결재·PoC의 실제 일정은 단계별 승인 후 확정합니다.</p>
             <div className="relative">
                 <div
                     ref={scheduleScrollRef}

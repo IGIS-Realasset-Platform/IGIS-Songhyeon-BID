@@ -7,6 +7,14 @@ const items = novemberPlan.stages.flatMap(stage => stage.items);
 const page = readFileSync(new URL('../src/components/iota-songhyeon/pmo/SonghyeonScheduleGate.jsx', import.meta.url), 'utf8');
 const detail = readFileSync(new URL('../src/components/iota-songhyeon/pmo/SonghyeonDetailedSchedule.jsx', import.meta.url), 'utf8');
 
+test('milestone header keeps controls without unsolicited explanatory banners', () => {
+  const header = page.match(/<WorkspacePageHeader[\s\S]*?\n\s*\/>/)?.[0];
+  assert.ok(header);
+  assert.match(header, /controls=/);
+  assert.doesNotMatch(header, /actions=/);
+  assert.doesNotMatch(detail, /과거 이력은 보존합니다|12월은 추진방향 조정 검토기간/);
+});
+
 test('revised plan places masterplan approval before PoC scope and leaves future dates undecided', () => {
   assert.equal(novemberPlan.reviewedAt, '2026-12-02');
   assert.deepEqual(novemberPlan.stages.map(stage => stage.id), ['direction', 'brief', 'masterplan', 'masterplan-approval', 'poc-plan', 'poc']);

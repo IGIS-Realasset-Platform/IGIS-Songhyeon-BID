@@ -79,7 +79,6 @@ export default function SonghyeonScheduleGate() {
                         ))}
                     </div>
                 )}
-                actions={<div className="text-right"><p className="text-[12px] font-bold text-[#bdbba7]">BID-079 보고·피드백 완료 · BID-026 전략 보완 진행</p><p className="mt-1 text-[10px] text-[#86868B]">마스터플랜 내부결재 → PoC 상세계획 → 실행비 별도 결재 · 후속 일정 미정</p></div>}
             />
 
             {timelineView === 'detail' ? <SonghyeonDetailedSchedule /> : (
