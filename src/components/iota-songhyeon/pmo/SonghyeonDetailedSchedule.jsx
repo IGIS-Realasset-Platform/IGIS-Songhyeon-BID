@@ -52,7 +52,7 @@ const getScheduleBarGeometry = (item) => {
     const endWeek = milestoneWeeks[endIndex];
     const startFraction = Math.max(0, Math.min(1, (toUtcDay(startDate) - toUtcDay(startWeek.startDate)) / (toUtcDay(startWeek.endDate) - toUtcDay(startWeek.startDate) + 86400000)));
     const endFraction = Math.max(0, Math.min(1, (toUtcDay(endDate) - toUtcDay(endWeek.startDate) + 86400000) / (toUtcDay(endWeek.endDate) - toUtcDay(endWeek.startDate) + 86400000)));
-    return { startIndex, endIndex, startOffset: startFraction * SCHEDULE_PERIOD_WIDTH, endInset: (1 - endFraction) * SCHEDULE_PERIOD_WIDTH };
+    return { startIndex, endIndex, startOffset: startFraction * 100, endInset: (1 - endFraction) * 100 };
 };
 
 const getAncestors = (item, itemMap) => {
@@ -105,6 +105,7 @@ export default function SonghyeonDetailedSchedule() {
     const [metricFilter, setMetricFilter] = useState('all');
     const [searchTerm, setSearchTerm] = useState('');
     const [todayMarker, setTodayMarker] = useState(getSonghyeonTodayMarker);
+    const todayLeft = todayMarker ? `calc(${SCHEDULE_LABEL_COLUMN_WIDTH}px + (100% - ${SCHEDULE_LABEL_COLUMN_WIDTH}px) * ${(todayMarker.periodIndex + todayMarker.periodProgress) / milestoneWeeks.length})` : undefined;
     const [selectedItem, setSelectedItem] = useState(null);
     const [embeddedTask, setEmbeddedTask] = useState(null);
     const [rowEditor, setRowEditor] = useState(null);
@@ -272,7 +273,7 @@ export default function SonghyeonDetailedSchedule() {
     };
 
     return (
-        <section className="relative w-[1200px] overflow-visible rounded-[32px] border border-[#3c3c3c] bg-[#272726]">
+        <section className="relative w-full min-w-0 overflow-visible rounded-[32px] border border-[#3c3c3c] bg-[#272726]">
             <div className="rounded-t-[31px] border-b border-[#3c3c3c] bg-[#272726] px-5 py-4">
                 <div className="flex items-center justify-between gap-5">
                     <div className="flex min-w-0 items-center gap-2.5">
@@ -321,18 +322,22 @@ export default function SonghyeonDetailedSchedule() {
                     className="timeline-scrollbar max-h-[calc(100vh-250px)] w-full overflow-auto rounded-b-[31px]"
                     onScroll={syncAdminRailRows}
                 >
-                    <div data-schedule-center-content className="relative min-w-[1198px]" style={{ width: `${SCHEDULE_TABLE_WIDTH}px` }}>
+                    <div data-schedule-center-content className="relative w-full" style={{ minWidth: SCHEDULE_TABLE_WIDTH }}>
                     {todayMarker && (
                         <div className="pointer-events-none sticky top-0 z-[40] -mb-[58px] h-[58px]">
-                            <div className="absolute top-[4px] flex h-[22px] -translate-x-1/2 items-center whitespace-nowrap rounded-[5px] border border-[#fbbf24]/70 bg-[#F59E0B] px-2 text-[11px] font-black tracking-[-0.02em] text-[#1c1c1e]" style={{ left: `${todayMarker.left}px` }}>
+                            <div className="absolute top-[4px] flex h-[22px] -translate-x-1/2 items-center whitespace-nowrap rounded-[5px] border border-[#fbbf24]/70 bg-[#F59E0B] px-2 text-[11px] font-black tracking-[-0.02em] text-[#1c1c1e]" style={{ left: todayLeft }}>
                                 {todayMarker.dateLabel}
                             </div>
-                            <div aria-hidden="true" className="absolute top-[25px] h-[33px] -translate-x-1/2" style={{ left: `${todayMarker.left}px` }}>
+                            <div aria-hidden="true" className="absolute top-[25px] h-[33px] -translate-x-1/2" style={{ left: todayLeft }}>
                                 <div className="absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-[#F59E0B]/80" />
                             </div>
                         </div>
                     )}
-                    <table className="table-fixed border-collapse text-left" style={{ width: `${SCHEDULE_TABLE_WIDTH}px` }}>
+                    <table className="w-full table-fixed border-collapse text-left" style={{ minWidth: SCHEDULE_TABLE_WIDTH }}>
+                        <colgroup>
+                            <col style={{ width: SCHEDULE_LABEL_COLUMN_WIDTH }} />
+                            {milestoneWeeks.map(period => <col key={period.week} style={{ width: `calc((100% - ${SCHEDULE_LABEL_COLUMN_WIDTH}px) / ${milestoneWeeks.length})` }} />)}
+                        </colgroup>
                         <thead className="sticky top-0 z-20 bg-[#272726] shadow-[0_1px_0_#464646]">
                             <tr className="h-[30px] border-b border-[#3c3c3c] bg-[#272726]">
                                 <th rowSpan={2} className="sticky left-0 z-30 w-[430px] min-w-[430px] bg-[#272726] px-4 text-[12px] font-bold text-[#86868B] shadow-[inset_-1px_0_0_#464646]">업무명 / 실행주관 / 기간</th>
@@ -340,7 +345,7 @@ export default function SonghyeonDetailedSchedule() {
                             </tr>
                             <tr className="h-[28px] border-b border-[#3c3c3c] bg-[#272726]">
                                 {milestoneWeeks.map((period, index) => (
-                                    <th key={period.week} title={`${period.startDate} ~ ${period.endDate}`} style={{ width: SCHEDULE_PERIOD_WIDTH, minWidth: SCHEDULE_PERIOD_WIDTH }} className={`bg-[#272726] text-center text-[10px] font-bold text-[#86868B] ${isMonthEnd(index) ? 'shadow-[inset_-1px_0_0_#505050]' : 'shadow-[inset_-1px_0_0_#333]'}`}>{period.weekOfMonth}주</th>
+                                    <th key={period.week} title={`${period.startDate} ~ ${period.endDate}`} className={`bg-[#272726] text-center text-[10px] font-bold text-[#86868B] ${isMonthEnd(index) ? 'shadow-[inset_-1px_0_0_#505050]' : 'shadow-[inset_-1px_0_0_#333]'}`}>{period.weekOfMonth}주</th>
                                 ))}
                             </tr>
                         </thead>
@@ -383,8 +388,8 @@ export default function SonghyeonDetailedSchedule() {
                                             const isEnd = periodIndex === bar.endIndex;
                                             const isMilestoneMarker = item.itemType === 'lv1' && item.milestoneIndex === periodIndex;
                                             return (
-                                                <td key={period.week} style={{ width: SCHEDULE_PERIOD_WIDTH, minWidth: SCHEDULE_PERIOD_WIDTH }} className={`relative h-[48px] ${isMonthEnd(periodIndex) ? 'shadow-[inset_-1px_0_0_#505050]' : 'shadow-[inset_-1px_0_0_#333]'}`}>
-                                                    {inRange && <div className={`absolute top-1/2 h-[12px] -translate-y-1/2 ${isMilestone ? 'bg-[#5279a5]/55' : isWorkstream ? 'bg-[#5279a5]/35' : 'bg-[#2997ff]/70'} ${isStart ? 'rounded-l-full' : ''} ${isEnd ? 'rounded-r-full' : ''}`} style={{ left: isStart ? `${bar.startOffset}px` : 0, right: isEnd ? `${bar.endInset}px` : 0 }} />}
+                                                <td key={period.week} className={`relative h-[48px] ${isMonthEnd(periodIndex) ? 'shadow-[inset_-1px_0_0_#505050]' : 'shadow-[inset_-1px_0_0_#333]'}`}>
+                                                    {inRange && <div className={`absolute top-1/2 h-[12px] -translate-y-1/2 ${isMilestone ? 'bg-[#5279a5]/55' : isWorkstream ? 'bg-[#5279a5]/35' : 'bg-[#2997ff]/70'} ${isStart ? 'rounded-l-full' : ''} ${isEnd ? 'rounded-r-full' : ''}`} style={{ left: isStart ? `${bar.startOffset}%` : 0, right: isEnd ? `${bar.endInset}%` : 0 }} />}
                                                     {isMilestoneMarker && <span className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 text-[20px] font-black leading-none text-[#F59E0B]">◆</span>}
                                                 </td>
                                             );
@@ -395,7 +400,7 @@ export default function SonghyeonDetailedSchedule() {
                         </tbody>
                     </table>
                     {todayMarker && (
-                        <div aria-hidden="true" data-current-date={todayMarker.isoDate} className="pointer-events-none absolute bottom-0 top-[58px] z-[5] -translate-x-1/2" style={{ left: `${todayMarker.left}px` }}>
+                        <div aria-hidden="true" data-current-date={todayMarker.isoDate} className="pointer-events-none absolute bottom-0 top-[58px] z-[5] -translate-x-1/2" style={{ left: todayLeft }}>
                             <div className="absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-[#F59E0B]/80" />
                         </div>
                     )}
@@ -406,7 +411,7 @@ export default function SonghyeonDetailedSchedule() {
                         data-schedule-admin-rail
                         data-outside-centered-content="true"
                         aria-label="상세 일정 관리"
-                        className="absolute bottom-0 left-full top-0 ml-3 w-[112px] overflow-hidden rounded-[12px] border border-[#464646] bg-[#242423] shadow-[0_12px_30px_rgba(0,0,0,0.28)]"
+                        className="absolute bottom-0 left-full top-0 ml-3 w-[88px] overflow-hidden rounded-[12px] border border-[#464646] bg-[#242423] shadow-[0_12px_30px_rgba(0,0,0,0.28)]"
                     >
                         <div className="relative z-20 flex h-[58px] items-center justify-center border-b border-[#464646] bg-[#272726] text-[12px] font-bold text-[#86868B]">관리</div>
                         <div ref={adminRailViewportRef} className="absolute bottom-0 left-0 right-0 top-[58px] overflow-hidden">
@@ -418,7 +423,7 @@ export default function SonghyeonDetailedSchedule() {
                                         <div
                                             key={`admin-${item.sourceKey}`}
                                             data-schedule-admin-source={item.sourceKey}
-                                            className={`absolute left-0 right-0 top-0 flex items-center justify-center gap-1 border-b border-[#393939] px-2 ${isMilestone ? 'bg-[#2c3440]' : isWorkstream ? 'bg-[#2d2d2c]' : 'bg-[#272726]'}`}
+                                            className={`absolute left-0 right-0 top-0 flex items-center justify-center gap-0.5 border-b border-[#393939] ${isMilestone ? 'bg-[#2c3440]' : isWorkstream ? 'bg-[#2d2d2c]' : 'bg-[#272726]'}`}
                                         >
                                             {isWorkstream && !item.planningOnly ? <button type="button" data-schedule-row-add onClick={(event) => openRowEditor('create', item, event)} className="h-7 cursor-pointer rounded-[6px] border border-[#36658d] bg-[#2997ff]/10 px-2 text-[12px] font-bold text-[#7cc0ff] hover:bg-[#2997ff]/20">+ 추가</button> : null}
                                             {item.itemType === 'task' && !item.planningOnly ? <button type="button" data-schedule-row-edit onClick={(event) => openRowEditor('edit', item, event)} className="h-7 cursor-pointer rounded-[6px] border border-[#4a4a4a] px-2 text-[12px] font-bold text-[#a1a1aa] hover:border-[#6f9fc7] hover:text-[#b7d2e8]">수정</button> : null}

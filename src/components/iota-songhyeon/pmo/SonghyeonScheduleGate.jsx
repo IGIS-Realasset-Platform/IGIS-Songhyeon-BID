@@ -61,7 +61,7 @@ export default function SonghyeonScheduleGate() {
     };
 
     return (
-        <WorkspacePageFrame className="select-text bg-transparent text-left">
+        <WorkspacePageFrame fluidContent className="select-text bg-transparent px-[100px] text-left">
             <style>{`
                 .timeline-scrollbar::-webkit-scrollbar { height: 8px; width: 8px; }
                 .timeline-scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,.02); border-radius: 10px; }
@@ -71,6 +71,7 @@ export default function SonghyeonScheduleGate() {
             `}</style>
 
             <WorkspacePageHeader
+                className="!w-full"
                 title="마일스톤"
                 controls={(
                     <div className="flex h-[30px] items-center rounded-[9px] border border-[#343e4d] bg-[#2A2A2A]">
@@ -83,9 +84,9 @@ export default function SonghyeonScheduleGate() {
 
             {timelineView === 'detail' ? <SonghyeonDetailedSchedule /> : (
                 <div className="timeline-scrollbar w-full overflow-x-auto pb-1">
-                    <div style={{ width: 432 + COLUMNS.length * 48 }} className="relative overflow-hidden rounded-[32px] border border-[#3c3c3c] bg-[#272726]">
+                    <div style={{ minWidth: 432 + COLUMNS.length * 48 }} className="relative w-full overflow-hidden rounded-[32px] border border-[#3c3c3c] bg-[#272726]">
                         <div className="w-full rounded-[32px] select-text">
-                            <table style={{ width: 430 + COLUMNS.length * 48 }} className="pointer-events-auto table-fixed text-left">
+                            <table style={{ minWidth: 430 + COLUMNS.length * 48 }} className="pointer-events-auto w-full table-fixed text-left">
                                 <thead><tr className="h-12 border-b border-[#3c3c3c] bg-transparent text-[13px] font-bold text-[#86868B]">
                                     <th className="w-[80px] min-w-[80px] max-w-[80px] rounded-tl-[31px] bg-[#272726] pl-[10px] pr-1 text-center">구분</th>
                                     <th className="w-[190px] min-w-[190px] max-w-[190px] bg-[#272726] pl-3">세부업무</th>
@@ -111,7 +112,7 @@ export default function SonghyeonScheduleGate() {
             <div id="rnr" className="mt-[41px] mb-[16px] flex w-full items-end justify-between"><div className="flex items-baseline gap-[16px]"><h2 className="text-left text-[32px] font-bold leading-none tracking-tight text-[#E5E5E5]">R&R 및 필요산출물</h2><p className="text-[15px] leading-none text-[#86868B]">협업 주체·산출물·Gate 관리 포인트를 조회합니다.</p></div><span className="text-[11px] font-bold text-[#86868B]">총 {filteredRr.length}개 업무</span></div>
 
             <div className="timeline-scrollbar relative mb-[40px] h-auto w-full overflow-x-auto rounded-[32px] border border-[#3c3c3c] bg-[#272726]">
-                <table className="w-[1198px] min-w-[1198px] max-w-[1198px] table-fixed border-collapse bg-[#272726] text-left">
+                <table className="w-full min-w-[1198px] table-fixed border-collapse bg-[#272726] text-left">
                     <thead><tr className="h-[56px] border-b border-[#3c3c3c] bg-[#272726] text-[12px] font-bold text-[#86868B]">
                         <th className="w-[100px] min-w-[100px] max-w-[100px] rounded-tl-[31px] bg-[#272726] px-1 text-center"><Filter value={category} onChange={setCategory} options={categories} label="업무분류" /></th>
                         <th className="w-[60px] min-w-[60px] max-w-[60px] bg-[#272726] px-1 text-center">Gate</th>

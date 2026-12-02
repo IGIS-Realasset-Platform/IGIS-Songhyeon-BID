@@ -7,6 +7,18 @@ const items = novemberPlan.stages.flatMap(stage => stage.items);
 const page = readFileSync(new URL('../src/components/iota-songhyeon/pmo/SonghyeonScheduleGate.jsx', import.meta.url), 'utf8');
 const detail = readFileSync(new URL('../src/components/iota-songhyeon/pmo/SonghyeonDetailedSchedule.jsx', import.meta.url), 'utf8');
 
+test('milestones expand within 100px side margins and keep timeline geometry proportional', () => {
+  assert.match(page, /<WorkspacePageFrame fluidContent className="[^"]*px-\[100px\]/);
+  assert.match(page, /<WorkspacePageHeader\s+className="!w-full"/);
+  assert.match(page, /<table className="w-full min-w-\[1198px\] table-fixed/);
+  assert.match(detail, /<section className="relative w-full min-w-0/);
+  assert.match(detail, /<col style=\{\{ width: SCHEDULE_LABEL_COLUMN_WIDTH \}\}/);
+  assert.match(detail, /startOffset: startFraction \* 100/);
+  assert.match(detail, /\$\{bar.startOffset\}%/);
+  assert.match(detail, /left: todayLeft/);
+  assert.doesNotMatch(detail, /todayMarker.left/);
+});
+
 test('milestone header keeps controls without unsolicited explanatory banners', () => {
   const header = page.match(/<WorkspacePageHeader[\s\S]*?\n\s*\/>/)?.[0];
   assert.ok(header);

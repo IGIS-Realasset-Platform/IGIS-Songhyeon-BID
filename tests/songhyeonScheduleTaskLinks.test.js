@@ -231,16 +231,16 @@ test('상세 일정 row CRUD는 table 밖 전기영 전용 관리 rail, Task 연
     '중앙 일정 content 폭 계산에 외부 관리 rail 폭을 포함하면 안 됩니다.');
   const centerContentTag = schedule.match(/<div data-schedule-center-content[^>]*>/)?.[0] || '';
   assert.ok(centerContentTag, '중앙 일정 content wrapper를 찾을 수 없습니다.');
-  assert.match(centerContentTag, /style=\{\{ width: `\$\{SCHEDULE_TABLE_WIDTH\}px` \}\}/,
-    '중앙 일정 content 폭은 관리 rail과 무관하게 정확히 1198px여야 합니다.');
+  assert.match(centerContentTag, /className="relative w-full" style=\{\{ minWidth: SCHEDULE_TABLE_WIDTH \}\}/,
+    '중앙 일정은 전체 폭으로 확장하고 좁은 화면에서는 최소 너비를 유지해야 합니다.');
   assert.doesNotMatch(centerContentTag, /112|canManageScheduleRows|MANAGEMENT/,
     '중앙 일정 content wrapper에 관리 rail 폭이나 권한 조건을 섞으면 안 됩니다.');
-  assert.match(schedule, /<table[^>]*style=\{\{ width: `\$\{SCHEDULE_TABLE_WIDTH\}px` \}\}/,
-    '일정 table도 중앙 content와 같은 1198px 폭을 유지해야 합니다.');
+  assert.match(schedule, /<table[^>]*className="w-full[^>]*style=\{\{ minWidth: SCHEDULE_TABLE_WIDTH \}\}/,
+    '일정 table도 중앙 content와 같은 유동 폭을 유지해야 합니다.');
   assert.match(schedule, /<\/div>\s*<\/div>\s*\{canManageScheduleRows \? \(\s*<aside\s*data-schedule-admin-rail/,
     '관리 rail은 중앙 content와 scroll wrapper를 모두 닫은 뒤의 완전한 sibling이어야 합니다.');
-  assert.match(schedule, /data-schedule-admin-rail[\s\S]*?data-outside-centered-content="true"[\s\S]*?className="[^"]*absolute[^"]*left-full[^"]*ml-3[^"]*w-\[112px\][^"]*"/,
-    '관리 rail은 중앙 1198px content 바깥 오른쪽에 left-full로 배치되어야 합니다.');
+  assert.match(schedule, /data-schedule-admin-rail[\s\S]*?data-outside-centered-content="true"[\s\S]*?className="[^"]*absolute[^"]*left-full[^"]*ml-3[^"]*w-\[88px\][^"]*"/,
+    '관리 rail은 오른쪽 100px 여백 안에 배치되어야 합니다.');
   assert.match(schedule, /const adminRailRowsRef = useRef\(null\)/);
   assert.match(schedule, /const syncAdminRailRows = useCallback\(\(\) => \{[\s\S]*?querySelectorAll\('\[data-schedule-row-source\]'\)[\s\S]*?querySelectorAll\('\[data-schedule-admin-source\]'\)[\s\S]*?getBoundingClientRect\(\)[\s\S]*?adminRow\.style\.height = `\$\{rowBounds\.height\}px`[\s\S]*?adminRow\.style\.transform = `translateY\(\$\{rowBounds\.top - railTop\}px\)`/,
     '관리 rail의 각 행은 고정 간격이 아니라 대응 table 행의 실제 top과 height를 사용해야 합니다.');
