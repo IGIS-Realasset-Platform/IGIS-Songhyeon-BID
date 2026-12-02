@@ -49,6 +49,7 @@ function DataRoomAuthor({ document, detail = false }) {
     >
       <SonghyeonMemberAvatar
         name={avatarName}
+        photoPath={document.authorPhoto}
         className={`${detail ? 'h-8 w-8' : 'h-7 w-7'} shrink-0 border border-[#484848]`}
       />
       <span className={`truncate font-semibold text-[#D1D1D6] ${detail ? 'text-[14px]' : 'text-[13px]'}`}>
@@ -331,7 +332,7 @@ export default function DataRoom() {
                 <th className="w-[84px] px-[8px] py-[14px] text-center text-[13px] font-bold text-[#86868B]">관리</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="[&>tr:last-child]:border-b-0">
               {filteredDocuments.map((document) => {
                 const isExpanded = Boolean(routeDocumentId && String(document.id) === String(routeDocumentId));
                 return (
@@ -421,6 +422,10 @@ export default function DataRoom() {
               )}
             </tbody>
           </table>
+          <p data-data-room-confidential className="border-t border-[#3c3c3c] bg-[#242423] px-[20px] py-[16px] text-[13px] leading-5 text-[#FF8A82]">
+            <strong className="mr-2 font-semibold">대외비</strong>
+            모든 자료는 대외비이며, 외부 공유 및 배포를 금합니다.
+          </p>
         </div>
       </WorkspacePageFrame>
 

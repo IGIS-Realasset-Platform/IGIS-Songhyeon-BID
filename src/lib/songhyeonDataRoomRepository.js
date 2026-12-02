@@ -1,5 +1,6 @@
 import { songhyeonSupabase } from './songhyeonSupabase';
 import { hasAuthenticatedSonghyeonSession } from './songhyeonReadSession.js';
+import { resolveDataRoomAuthors, verifiedDataRoomAuthor } from './songhyeonDataRoomAuthors.js';
 
 export class SonghyeonDataRoomRepositoryError extends Error {
   constructor(message, cause) {
@@ -34,6 +35,7 @@ const toDocument = (row) => ({
   href: row.url,
   viewCount: row.view_count || 0,
   authorName: row.created_by_name || '작성자 미확인',
+  authorPhoto: row.author_photo_path || '',
 });
 
 const toReferenceDate = (value) => {
@@ -71,7 +73,7 @@ export async function loadDataRoomDocuments() {
     client.from(table).select('*').order('display_order').order('created_at', { ascending: false }),
     'Data Room 문서를 불러오지 못했습니다.',
   );
-  return rows.map(toDocument);
+  return (await resolveDataRoomAuthors(client, rows, authenticated)).map(toDocument);
 }
 
 export async function loadRecentDataRoomDocuments(limit = 4) {
@@ -82,7 +84,7 @@ export async function loadRecentDataRoomDocuments(limit = 4) {
     client.from(table).select('*').order('reference_date', { ascending: false }).order('created_at', { ascending: false }).limit(Math.max(1, Math.min(Number(limit) || 4, 8))),
     '최근 Data Room 문서를 불러오지 못했습니다.',
   );
-  return rows.map(toDocument);
+  return (await resolveDataRoomAuthors(client, rows, authenticated)).map(toDocument);
 }
 
 export async function loadDataRoomDocument(documentId) {
@@ -93,12 +95,13 @@ export async function loadDataRoomDocument(documentId) {
     client.from(table).select('*').eq('id', documentId).maybeSingle(),
     'Data Room 문서를 불러오지 못했습니다.',
   );
-  return row ? toDocument(row) : null;
+  return row ? toDocument((await resolveDataRoomAuthors(client, [row], authenticated))[0]) : null;
 }
 
 export async function createDataRoomDocument(document, actor = {}) {
   assertActor(actor);
   const client = requireSupabase();
+  const author = await verifiedDataRoomAuthor(client, actor);
   const firstRows = await run(
     client.from('songhyeon_data_room_documents').select('display_order').order('display_order').limit(1),
     'Data Room 문서 순서를 확인하지 못했습니다.',
@@ -108,11 +111,11 @@ export async function createDataRoomDocument(document, actor = {}) {
       id: `SH-DATA-${crypto.randomUUID().toUpperCase()}`,
       ...documentPayload(document, actor),
       display_order: (firstRows[0]?.display_order ?? 0) - 1,
-      created_by: actor.userId,
+      ...author,
     }).select('*').single(),
     'Data Room 문서를 추가하지 못했습니다.',
   );
-  return toDocument(row);
+  return toDocument((await resolveDataRoomAuthors(client, [row], true))[0]);
 }
 
 export async function updateDataRoomDocument(document, actor = {}) {
@@ -122,7 +125,7 @@ export async function updateDataRoomDocument(document, actor = {}) {
     client.from('songhyeon_data_room_documents').update(documentPayload(document, actor)).eq('id', document.id).select('*').single(),
     'Data Room 문서를 수정하지 못했습니다.',
   );
-  return toDocument(row);
+  return toDocument((await resolveDataRoomAuthors(client, [row], true))[0]);
 }
 
 export async function deleteDataRoomDocument(documentId, actor = {}) {
